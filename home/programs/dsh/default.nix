@@ -57,36 +57,6 @@ let
   # pnpmDeps hash. Overriding `src` alone silently reuses upstream's pnpmDeps
   # FOD, whose name and hash don't change, and pnpm dies offline.
 
-  # Upstream's check hook calls a bare `curl`, but its propagated curl is the
-  # dev output (no bin/curl), so the web check times out. `lib.getBin` doesn't
-  # reach installCheck's PATH either; an absolute path does.
-  dsh-check-hook =
-    pkgs.makeSetupHook
-      {
-        name = "dsh-bundle-check-hook";
-        propagatedNativeBuildInputs = with pkgs; [
-          coreutils
-          util-linux
-        ];
-      }
-      (
-        pkgs.runCommand "dsh-bundle-check-hook.sh" { } ''
-          substitute ${pkgs.dsh.dshBundleCheckHook}/nix-support/setup-hook "$out" \
-            --replace-fail 'curl --fail' '${lib.getExe' pkgs.curl "curl"} --fail'
-        ''
-      );
-
-  # Not overrideScope: withProfiles re-derives from package.nix's own `dsh`
-  # argument, so that has to point back at this package to keep the hook.
-  dsh-fixed =
-    let
-      self = pkgs.dsh.dsh.override {
-        dsh = self;
-        dshBundleCheckHook = dsh-check-hook;
-      };
-    in
-    self;
-
   # A profile patch rather than programs.dsh.patch: that option renders through
   # lib.generators.toYAML, which would quote the `!!js` tags into inert strings.
   #
@@ -267,7 +237,7 @@ in
     programs.dsh = {
       enable = true;
 
-      package = dsh-fixed;
+      package = pkgs.dsh.dsh;
 
       profiles = {
         tui = {
