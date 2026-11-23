@@ -8,7 +8,7 @@ Answer a question about what is playing at Pathé, using the `pathe` CLI.
 
 `pathe` is a read-only CLI over Pathé's public API. It cannot log in, see an
 account, or book a seat — if the request wants tickets, say so and hand over the
-booking URL the output carries, or point at pathe.nl.
+booking URL (`--links` prints it), or point at pathe.nl.
 
 It already prints finished Markdown, and that output is deterministic by design.
 Keep the times, titles, venues and formats exactly as it returns them. Do not
@@ -24,7 +24,7 @@ the calendar. If the diary conflicts with what the user says, write "not logged"
 rather than "not seen", and trust the user.
 
 Answer day by day: what is already planned, then the one or two showings per
-film that actually fit.
+film that actually fit. Let the CLI do the cutting: see **Time windows** below.
 
 Run `pathe --help` whenever the request needs a flag, tag or cinema slug you are
 not sure of. It documents the full strand vocabulary, the filter rules, the date
@@ -44,6 +44,9 @@ syntax and every cinema slug, and it is kept current with the code.
 | some other strand — ladies night, horror night, opera, ballet, sneak preview, kids | `pathe tagged <tag>` |
 | which cinemas exist, which have IMAX/4DX | `pathe cinemas` |
 | finding a title or its slug | `pathe search "<titel>"` |
+| what is new this week | `pathe new` |
+| one film's synopsis, cast, trailer, Kijkwijzer | `pathe info "<titel>"` |
+| one cinema's address, halls, parking, accessibility | `pathe cinema <slug>` |
 
 **One call usually answers the question.** Reach for a second only when the
 request genuinely has two parts. Don't loop over cinemas — pass them together to
@@ -67,6 +70,39 @@ say `--days 7` when the request is clearly about the near term.
 by default, and what went is named after `gefilterd:`. Leave that alone unless
 the request wants them: `--include-kids` for a family outing, `--include-dubs`
 for a Dutch-spoken screening, `--all` for both. Note `pathe film` never filters.
+
+**Booking links.** `--links` puts the booking URL at the end of every screening
+row. It works on `programme`, `film`, `arthouse`, `pride`, `classics`, `tagged`
+and `new`, and is off by default only because it clutters what a person reads.
+You are the reader, so pass it whenever the answer will name specific showings,
+and give each recommended showing as a link. The user plans ahead and puts these
+in the calendar, so a link to the exact screening is the point. `where`,
+`upcoming`, `search`, `info` and `cinema` have no screenings and no links. The
+link opens Pathé's seat picker; the tool itself still cannot book.
+
+**Time windows.** Turn a gap in the calendar into `--starts-after` and
+`--ends-before` (same commands as `--links`) instead of scanning rows yourself.
+What matters is usually when the film *ends* — a shift, the last train — so
+`--ends-before` is the one to reach for. There is deliberately no
+`--starts-before`: a film starting before 15:00 can end at 17:00 or at 18:30.
+Times are `19:00`, `9:30`, `19` or `24:00` (end of the day), both bounds are
+inclusive, and they are measured on the screening's own date, so a 22:00 film
+that ends at 00:40 is past any `--ends-before` that day. The `gefilterd:` line
+counts how many screenings the window cut. `pathe film` skips the dub and kids
+filters but still applies a window when you give one.
+
+**New, info, cinema.** `new` lists films Pathé flags as new, in practice released
+in about the last week; it defaults to `--days 7` because every day of a wide
+release costs requests, and it takes the same filters and flags as `arthouse`.
+`info` is Pathé's own page for one film: director, cast, synopsis, trailer URL
+and Kijkwijzer warnings. For taste, ratings and whether the user has seen it,
+use `boxd`, not `info`. `cinema <slug>` gives the address, halls, seats and
+services, including parking; for how to get there use the `route` skill.
+
+**JSON.** `--json`, on any command and on either side of it, prints the same data
+as JSON. You rarely need it, since the Markdown is what you read. Reach for it
+when you need exact values for a calendar event: every screening has local ISO
+`start` and `end` and a `booking_url`.
 
 **Where versus when.** `where` costs one request and lists only the cinemas
 that have the title; `film` fetches actual times for the cinemas you name. For
@@ -102,7 +138,9 @@ nothing but voorpremières.
 that window rather than reasoning about what is likely showing.
 
 **Calendar entries.** When a screening goes into the calendar, colour the event
-Banana. Google Calendar takes the number, not the name: `colorId: "5"`.
+Banana. Google Calendar takes the number, not the name: `colorId: "5"`. Give it
+the screening's start and end, and put its booking URL (from `--links`) in the
+description, so the event is one tap from the seat picker.
 
 **Release reminders.** A film the user wants to remember gets an all-day event
 on its Pathé release date: summary `Release: <title>`, description

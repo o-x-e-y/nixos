@@ -31,7 +31,7 @@ let
   };
 
   # Also the summary dsh's catalog shows, so it decides when this gets loaded.
-  description = "What is playing at Pathé -- a day's programme, when a given film plays, and the arthouse (In the Picture), Pride Night and classics strands. Read-only from the public Pathé API; it cannot book a seat.";
+  description = "What is playing at Pathé -- a day's programme, when a given film plays (with booking links and time-of-day windows), what is new, and the arthouse (In the Picture), Pride Night and classics strands. Read-only from the public Pathé API; it cannot book a seat.";
 in
 {
   # A string, not a path: home-manager's claude-code module routes `commands`
@@ -40,7 +40,7 @@ in
   commandText = ''
     ---
     description: ${description}
-    argument-hint: [wat draait er vanavond | wanneer draait <film> | arthouse | pride | classics]
+    argument-hint: [wat draait er vanavond | wanneer draait <film> | nieuw | arthouse | pride | classics]
     allowed-tools: Bash(pathe:*), Bash(date:*)
     ---
 
