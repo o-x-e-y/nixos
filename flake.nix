@@ -52,10 +52,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    deepseek-harness = {
-      url = "github:moraxyc/deepseek-harness.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    deepseek-harness.url = "github:moraxyc/deepseek-harness.nix";
 
     disko = {
       url = "github:nix-community/disko";
@@ -99,8 +96,8 @@
 
               claudeCodeOverride = {
                 enable = true;
-                version = "2.1.325";
-                hash = "sha256-ALG5d7zD8y62kSnwrDJ3qvsa7L+4fBfAr1OAaDLtQ2o=";
+                version = "2.1.330";
+                hash = "sha256-1To/mquTyHu6CBPREBZ3Z3tFcQCCT1w2BP6pkVrFI3o=";
               };
 
               nixpkgs.overlays = [
@@ -108,7 +105,16 @@
                 ortec-mcp.overlays.default
                 route-cli.overlays.default
                 canvas-cli.overlays.default
-                deepseek-harness.overlays.default
+                (final: _: {
+                  # Upstream's cachix only holds dsh built from its own pinned
+                  # nixpkgs; applying its overlay to ours changes every hash
+                  # and compiles dsh locally.
+                  dsh =
+                    (import deepseek-harness.inputs.nixpkgs {
+                      inherit (final.stdenv.hostPlatform) system;
+                      overlays = [ deepseek-harness.overlays.default ];
+                    }).dsh;
+                })
               ];
 
               home-manager.sharedModules = [
