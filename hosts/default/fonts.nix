@@ -19,6 +19,9 @@
         "Libre Baskerville"
         "Roboto"
         "Courier Prime"
+        "Arimo"
+        "Syne"
+        "Bricolage Grotesque"
       ];
     })
   ];
