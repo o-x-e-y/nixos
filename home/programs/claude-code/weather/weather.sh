@@ -26,37 +26,59 @@ Usage: weather <command> [args] [-l LOCATION]
   window <date> <HH-HH>     Summary over a session window
 
 Locations (-l, default home):
-  home | beek      ***REMOVED***, ***REMOVED***
-  eindhoven    | ehv       51.4416, 5.4697
-  helmond                  51.4793, 5.6570
+  home                     the sops secret home-weather
+  <name>                   a line "name lat,lon" in the sops secret weather-places
   <lat>,<lon>              any coordinate pair
 
 Dates before today are pulled from the ERA5 archive; today and later from the
 forecast. Temperatures are 2 m air; a head unit reads ~0.3-1.6 C higher.
 
   weather day +1 12-15      the window for tomorrow's session
-  weather window 2026-08-13 08-10 -l helmond
+  weather window 2026-08-13 08-10 -l 52.37,4.89
 EOF
 }
 
-LAT=***REMOVED***
-LON=***REMOVED***
-PLACE="home"
+HOME_FILE=/run/secrets/home-weather
+PLACES_FILE=/run/secrets/weather-places
+LAT=""
+LON=""
+PLACE=""
+
+set_coords() {
+  if [[ ! "$1" =~ ^(-?[0-9]+(\.[0-9]+)?),\ *(-?[0-9]+(\.[0-9]+)?)$ ]]; then
+    echo "error: cannot read coordinates '$1' (want lat,lon)" >&2
+    exit 1
+  fi
+  LAT="${BASH_REMATCH[1]}" LON="${BASH_REMATCH[3]}" PLACE="$2"
+}
+
+place_coords() {
+  local name coords
+  [ -r "$PLACES_FILE" ] || return 0
+  while read -r name coords; do
+    if [ "${name,,}" = "${1,,}" ]; then
+      echo "$coords"
+      return
+    fi
+  done <"$PLACES_FILE"
+}
 
 set_location() {
-  case "${1,,}" in
-    home | beek) LAT=***REMOVED*** LON=***REMOVED*** PLACE="home" ;;
-    eindhoven | ehv) LAT=51.4416 LON=5.4697 PLACE="Eindhoven" ;;
-    helmond) LAT=51.4793 LON=5.6570 PLACE="Helmond" ;;
-    *)
-      if [[ "$1" =~ ^-?[0-9]+(\.[0-9]+)?,-?[0-9]+(\.[0-9]+)?$ ]]; then
-        LAT="${1%%,*}" LON="${1##*,}" PLACE="$LAT,$LON"
-      else
-        echo "error: unknown location '$1' (try home, eindhoven, helmond, or lat,lon)" >&2
-        exit 1
-      fi
-      ;;
-  esac
+  local coords
+  if [[ "$1" =~ ^-?[0-9.]+,\ *-?[0-9.]+$ ]]; then
+    set_coords "$1" "$1"
+  elif [ "${1,,}" = home ]; then
+    if [ ! -r "$HOME_FILE" ]; then
+      echo "error: no home coordinates in $HOME_FILE (sops secret home-weather)" >&2
+      exit 1
+    fi
+    set_coords "$(<"$HOME_FILE")" home
+  elif coords=$(place_coords "$1") && [ -n "$coords" ]; then
+    set_coords "$coords" "$1"
+  else
+    echo "error: unknown location '$1' (try home, a name in $PLACES_FILE, or lat,lon)" >&2
+    exit 1
+  fi
 }
 
 # Accepts YYYY-MM-DD, or a relative offset like +1 / -3, or today/tomorrow.
@@ -193,6 +215,8 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
+
+[ -n "$LAT" ] || set_location home
 
 cmd="${ARGS[0]:-today}"
 

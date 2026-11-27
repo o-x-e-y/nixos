@@ -19,11 +19,18 @@ it for a short answer. Do everything else yourself. Brief a subagent
 as if it knows nothing: give it the goal, the context it needs, what
 it shouldn't touch and the shape of the answer you want back.
 
+The user's repos on GitHub are mostly public. Never put their personal
+data in code, tests, docs, skills or commit messages: their home or its
+coordinates, addresses from their calendar or trips, or anything else
+taken from their life. For examples, use made-up values or public places
+somewhere they don't go, such as Amsterdam or Groningen, not ones near
+home.
+
 To delete files or directories, use `trash-put` rather than `rm`, so
 they can be restored with `trash-restore`.
 
 For weather, run the `weather` CLI (`weather --help`); it defaults to
-home, home.
+home.
 
 The user plans their days in Google Calendar: shifts (the ESS Shifts
 calendar), rides, meals, films and school. When a request involves time or

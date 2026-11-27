@@ -37,6 +37,11 @@ in
           "github_innergames_token"
           "ns-api-key"
           "routes-api-key"
+          # places near home, kept out of the repo; skills and weather read them
+          "home-town"
+          "home-stop"
+          "home-weather"
+          "weather-places"
         ]
         (_: {
           owner = user;

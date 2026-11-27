@@ -410,7 +410,7 @@ see **The trainer**. Cold does the opposite and needs its own reading:
 ## `weather` — forecasting the window before the session
 
 Open-Meteo through a curl wrapper, no API key, default location home
-(`-l eindhoven | helmond | <lat>,<lon>` to move it).
+(`-l <name> | <lat>,<lon>` to move it; `weather --help` lists the names).
 
 ```
 weather now                    weather day +1 [12-15]      hourly table

@@ -13,8 +13,8 @@ train, bus, tram, metro and the walks in between. Always pass `--json` and
 read the JSON. `route --help` documents the flags and times.
 
 ```sh
-route --from "Station Eindhoven Centraal" --to "Pathé Tilburg Stappegoor" --arrive "2026-11-14 20:15" --json
-route --from "Pathé Tilburg Stappegoor" --to ***REMOVED*** --depart "2026-11-14 22:40" --json
+route --from "Station Amsterdam Centraal" --to "Pathé Tuschinski" --arrive "2026-11-14 20:15" --json
+route --from "Pathé Tuschinski" --to 52.3731,4.8932 --depart "2026-11-14 22:40" --json
 ```
 
 `maps_url` opens Google Maps at the `--depart` or `--arrive` time. That
@@ -37,13 +37,9 @@ It plans from the timetable: no live delays, platforms or disruptions.
 
 ## Places
 
-**Home** is home. The user bikes to a bus stop there and takes the
+**Home** is @HOME_TOWN@. The user bikes to a bus stop there and takes the
 direct bus to and from Eindhoven Centraal. Plan trips from or to home from or
-to that stop's coordinates:
-
-```
-***REMOVED***
-```
+to that stop's coordinates: @HOME_STOP@
 
 The bike ride isn't in the output, and its length isn't known. Write "bike to
 the bus stop" before the bus, or "bike home" after it, without a time.
