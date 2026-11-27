@@ -10,6 +10,7 @@
     ./direnv
     ./dsh
     ./fastfetch
+    ./firefox
     ./intervals-icu
     ./foot
     ./ghostty
