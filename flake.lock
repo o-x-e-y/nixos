@@ -301,11 +301,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794520347,
-        "narHash": "sha256-SdlfkumEpKGNIVCRYL1nb3xTSIMm1ydH6WoqxyuLapk=",
+        "lastModified": 1795596862,
+        "narHash": "sha256-o8wyl4wnP3qbfJDgvtL7qHDXPQdhz6tq5OmvG7wSAIo=",
         "owner": "o-x-e-y",
         "repo": "ortec-mcp",
-        "rev": "4bbfcadf61d3cb7754d1dda70c773e321b80c4b4",
+        "rev": "8dbb8e322a26f59f096f65c35cfae23c3c6df93d",
         "type": "github"
       },
       "original": {
@@ -344,11 +344,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795182510,
-        "narHash": "sha256-2xLj/zMctDhene9mUFjV0R5xA5nwh3Gn5qd3F8Qh2tM=",
+        "lastModified": 1795815342,
+        "narHash": "sha256-Iz6zl9UkHTO/TSgs7PiDyQ29tuFwZO4Frt6ylLmUoSE=",
         "owner": "o-x-e-y",
         "repo": "pathe-cli",
-        "rev": "93bb9bfb60c6db31e699391d6da680efe9f894d0",
+        "rev": "dbd41743b090b208ae5ef748d7b87a96e4c050e0",
         "type": "github"
       },
       "original": {
