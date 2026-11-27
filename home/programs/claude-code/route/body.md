@@ -17,6 +17,10 @@ route --from "Station Eindhoven Centraal" --to "Pathé Tilburg Stappegoor" --arr
 route --from "Pathé Tilburg Stappegoor" --to ***REMOVED*** --depart "2026-11-14 22:40" --json
 ```
 
+`maps_url` opens Google Maps at the `--depart` or `--arrive` time. That
+link can't carry a place ID, so give `--from` and `--to` text Maps can't get
+wrong: a full address with its postcode or town, or coordinates.
+
 **Every call is one billed Google request**, capped locally at 600 per 7
 days. One call per direction answers the question:
 
@@ -64,6 +68,11 @@ a bar near the station.
 `locality` (it matched the town), a `bar` or anything else unexpected is a
 wrong match. Say so and ask again with a more specific name or coordinates.
 
+**Calendar locations.** An event's location can be only the name of a place
+the user picked, such as a street and house number: the API returns that name, not the
+address shown under it in the calendar. If it has no town or postcode, ask
+where it is before the first `route` call. Don't guess the town.
+
 **Work.** When a trip starts or ends around a shift, the user says where they
 work that day. Don't guess it. `ortec shifts DATE` gives the shift's times.
 
@@ -76,6 +85,10 @@ Fast and predictable.
 - **Waiting at a station is what they dislike.** `wait_min` shows it per
   ride and in total.
 - **Intercity over Sprinter** when the times are close.
+- **Train over bus.** Prefer the option that is mostly train, even when a
+  bus option is slightly faster. A bus ride of more than about 30 minutes is
+  only worth it when it is significantly faster. The direct bus between home
+  and Eindhoven (about 30 minutes) is fine.
 - **A tight transfer is a risk, so plan its backup.** Under 5 minutes
   (`tightest_transfer_min`, `[tight]` in the text), one minute of delay
   means missing it. Take the faster option anyway **if missing the
@@ -83,6 +96,9 @@ Fast and predictable.
   departure on that leg and the arrival it leads to. If missing it would
   make them late, take the safe option. Be early when it works out, and
   never late when it doesn't.
+- **Walks inside a station take 1 to 3 minutes**, whatever the output
+  lists: Eindhoven's bus station to the platforms shows as 6 but is 1. Count
+  that when you judge a transfer.
 - **Google leaves out connections it thinks are too short.** Look for them
   across options: one option's train arrives at a station a few minutes
   before another option's train leaves from it. Example: Intercity Helmond
@@ -119,7 +135,7 @@ add a time for it. Then give one line for each alternative worth knowing:
 one that leaves later, waits less, or has no tight transfer. Mention walks
 over 10 minutes and the bike legs. Leave walks of 10 minutes or less out
 entirely, including the last few minutes to the door. Give the
-`maps_url`; it opens on "leave now", so the time has to be set in Maps.
+`maps_url`.
 
 When it doesn't fit (the shift ends at 15:30 and every option arrives after
 the film starts), say that first.
@@ -132,7 +148,8 @@ same goes for changing or deleting an event.
 
 One event per trip, in the primary calendar:
 
-- **title:** `🚆 <from> → <to>`, e.g. `🚆 Pathé Eindhoven → Pathé Tilburg Stappegoor`
+- **title:** `<from> → <to>`, e.g. `Pathé Eindhoven → Pathé Tilburg Stappegoor`.
+  No emoji.
 - **start / end:** the option's `depart` and `arrive`. For a trip from home
   that's the bus's departure: the bike ride comes before it.
 - **colour:** Sage, `colorId: "2"`, green like Google Maps. The user's first
