@@ -24,6 +24,7 @@
 
     packages = [
       "com.stremio.Stremio"
+      "com.authormore.penpotdesktop"
     ];
   };
 
