@@ -51,7 +51,7 @@ let
     "@EMPTY_CASE@" = "**Nothing specific** —";
   };
 
-  description = "Coach the winter training block (~/Documents/winter-training) — base through spring, aimed at WVAN crits from early April 2027, on FTP 293. The plan, the tooling, and the rules two blocks earned.";
+  description = "Coach the rider's training (cycling, running, strength) from the current block's folder and its PLAN.md. Where things live, the tooling and data sources, the rider, and the rules two blocks earned.";
 in
 {
   # A string, not a path, for the reason given in ../pathe/default.nix.
@@ -71,10 +71,10 @@ in
     cp ${pkgs.writeText "SKILL.md" ''
       ---
       name: coach
-      description: ${description} Use when asked about training, a ride just done, FTP, fuelling, the session log, or whether a quality session should go ahead.
+      description: ${description} Use when asked about training, a ride or run just done, FTP, fuelling, the session log, or whether a quality session should go ahead.
       ---
 
-      # Coaching the winter training block
+      # Coaching the rider's training
 
       ${dshBody}
     ''} "$out/coach/SKILL.md"
