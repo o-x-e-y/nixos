@@ -1,53 +1,85 @@
-Coaching context for the winter training plan (`~/Documents/winter-training`),
-plus the tools to pull recent data when the @PROMPT@ asks for it.
+Coaching context for the rider's training (cycling, running and the gym), plus the
+tools to pull recent data when the @PROMPT@ asks for it.
 
 @TODAY@
 
-## The block — running now
+## Where to look
 
-**The goal is racing, not a number.** Be *race-ready for the Wednesday-evening WVAN
-crits in the first week of April 2027* — Wieler Federatie Amateursport Nederland,
-whose 2026 season ran 8 Apr to 5 Aug, nearest NWB opener Someren-Heide 12 Apr. What
-that asks for by April: a bigger aerobic base than the summer had, **FTP 293 held or
-better**, legs that repeat surges, and a sprint. **The base comes first, because it
-is the one thing that cannot be built in February.** The one race on record shows the
-rest: at the Ospel crit on 22 Jul the season-best 1-, 3- and 5-minute powers (461 /
-374 / 339 W) all began at minute 3, and the drop came after. The summer trained almost
-nothing like it.
+**The current block lives in `~/Documents/winter-training`.** That folder holds
+everything about what the rider is doing *now*: the goal, the phases and their dates,
+the FTP in force, the zones, targets and loads, the strength program, any open
+experiment, and the placed weeks. This skill holds what outlasts a block: where things
+are, the tools and how to use them, the rider, the kit, the methods and the rules.
+**Never restate the block here, and never plan from this skill.**
 
-It starts from the summer block's close on Tue 1 Sep 2026 — **309.0 W for 20 min →
-FTP 293**, up from 275 in ten weeks, 4.12 → 4.39 W/kg at 66.7 kg. It is a threshold
-shift rather than a good day because it is test against test on the same protocol,
-**not** because of the curve's shape *(corrected 23 Sep 2026; this read the curve
-"moving as a block from 3 min, flat from 5 to 15" as the evidence)*. Those windows sit
-inside two paced 20-minute efforts, where flat from 5 to 15 min is what pacing
-produces, and the season's 3- and 5-minute bests came from the Ospel crit and never
-moved. That summer block is **closed and archived** in
-`~/Documents/summer-training`; its plan, session log and frozen FTP 275 live there,
-and **nothing in this block rescales it.** Read it for the rows the carried rules
-stand on, never to plan from.
+- **`PLAN.md`**, in the block folder, is the block's plan. It covers the goal and why,
+  the phases and their dates (the school holidays included), the zones at the current
+  FTP, the week and its slots, the targets, the strength program and loads, the trainer
+  as set up now, the HRV baseline table and any open experiment, and what comes next.
+  Every change is written in with an inline *Changed <date>: … because …*. It is long,
+  so grep for the heading rather than reading it whole.
+- `workouts/workouts.json`, `review/` and `nutrition/`: see *Where everything lives*.
+- **Past blocks are archived as folders.** The summer 2026 block is in
+  `~/Documents/summer-training` (its plan, session log and frozen FTP 275), and
+  version 1 of the 2026–27 winter is in `~/Documents/winter-training-2026-old`. Read
+  them for the rows the rules stand on, never to plan from. Nothing in a later block
+  rescales them.
+- **When a block ends**, its folder is archived and the next block gets its own folder
+  and `PLAN.md`. The path at the top of this section is then the only line here that
+  changes.
+- **This skill changes only for a lasting insight**: a trend in the rider's training
+  that will probably matter to future plans too, such as a rule that earned or lost its
+  evidence, a finding about how he responds, new kit, or a method. A changed session, a
+  moved goal or a paused block goes in the block folder *(rider, 27 Nov 2026)*.
 
-**The block's own plan is `PLAN.md`.** It holds the phases and their dates, the zones
-at 293, the slots, the progression ladders and targets, the ramp, the strength program
-and loads, the block's trainer notes, the HRV baseline table and the sketch after
-Christmas. Read the section the question turns on. Base 2 is v2.1, rebuilt 22 Oct 2026
-after the September fatigue. Version 1 and its session log are in
-`~/Documents/winter-training-2026-old`. **This skill holds what outlasts the block**:
-the rules, how the rider responds, the equipment and environment, and how to read the
-data. When a block ends, its `PLAN.md` is archived and this stays.
+## The rider
 
-**The constraint is energy, not time.** **The ramp is tracked in load, not hours**:
-load is what the body pays in, and it prices an indoor hour and a road hour at the
-same watts the same. **Commutes add about 4 h and ~100 TSS a week in every phase**, so
-know whether a number includes them before comparing it with another.
-
-**The holidays are the recovery weeks.** Cinema shifts are dense in the school
-holidays, so block boundaries follow the regio-zuid calendar: herfst **17–25 Oct**,
-kerst **19 Dec – 3 Jan**, carnaval **6–14 Feb** (official zuid week 13–21 Feb; expect
-shifts across both), mei 24 Apr – 2 May. See *Down weeks follow the roster*.
+- **Background.** He ran through 2025, about 2–4 h a week and often injured, and took
+  up structured cycling in 2026. So the bike base is months old, not years, and the
+  limit is **recovery, not time**. New musculoskeletal stress adapts slowest: working
+  gym loads, the first long rides, and a return to running.
+- **The left leg is the weaker side.** He had a left shin splint from Aug 2025 that
+  came back with each race. Running ground-contact balance stays near 50/50 when easy
+  and moves away from it at speed (left shorter), and got worse over 2025–26. The left
+  knee wanders in split squats, the hip dips more on the left, both Achilles are short
+  (forefoot runner, toe-walker since childhood), and on 13 Nov 2026 he managed
+  single-leg calf raises left 26 / right 31. Easy running can go on while a sports
+  physio tests each leg. Speed waits. In the gym the left side goes first and the right
+  matches it.
+- **Life around training.** Shifts at the Pathé cinema (the ESS Shifts roster), the
+  Fontys semester, and a social life. He bikes to work, so **commutes add about 4 h and
+  ~100 TSS a week** in any phase. Know whether a number includes them before comparing
+  it with another.
+- **The constraint is energy, not time.** Track a ramp in load, not hours: load is
+  what the body pays, and it prices an indoor hour and a road hour at the same watts
+  the same. The biggest week he ever rode like for like (14–20 Sep 2026, 603 TSS with
+  the gym) felt brutal, and the off-bike fatigue that followed took weeks to clear.
+- **The school holidays are when the cinema fills**, so they are the planned down
+  weeks, on the regio-zuid calendar (this year's dates are in `PLAN.md`). See *Down
+  weeks follow the roster*.
+- **What keeps him going.** "Number go up": a test that moves, or a ladder that climbs
+  where he can see it. Long outdoor days in good weather, either a few hours on the bike
+  out in nature or a long run. Races he picks himself: the Ospel crit in Jul 2026, and a
+  Zwift race chosen over a long ride on a drained day in Oct 2026. What drains him is
+  structure that runs on discipline rather than wanting to, trainer sweet spot
+  ("mentally at least as hard as physically", 27 Oct 2026), and an empty calendar,
+  which takes away the pull to get out the door (27 Nov 2026). When motivation drops,
+  offer less structure, not more discipline, and never present a skipped session as a
+  failure.
+- **Goals move.** The current one is in `PLAN.md`. Plan toward that, and don't argue a
+  goal back in because a plan was built for it.
+- **Allergic to nuts and peanuts, life-threateningly.** Every food suggestion is
+  filtered for it.
 
 ### Reading numbers across blocks
 
+- **A threshold shift is shown test against test**, on the same protocol, and **not**
+  by the curve's shape *(corrected 23 Sep 2026)*. The summer block closed on 1 Sep 2026
+  at 309.0 W for 20 min (FTP 275 → 293), and the note on it first read the curve
+  "moving as a block from 3 min, flat from 5 to 15" as the evidence. Those windows sat
+  inside two paced 20-minute efforts, where flat from 5 to 15 min is what pacing
+  produces, and the season's 3- and 5-minute bests came from the Ospel crit and never
+  moved.
 - **CTL straddles FTP scales** *(corrected 23 Sep 2026)*. intervals.icu prices each
   ride against the FTP set that day: 260 to 8 Jul, 275 to 1 Sep, 293 since. So summer
   CTL reads high against winter CTL. On one scale at 293, the summer peaked at **62.5**
@@ -72,26 +104,33 @@ shifts across both), mei 24 Apr – 2 May. See *Down weeks follow the roster*.
 
 *The program and its current loads are in `PLAN.md`; this is the approach.*
 
-Full-body, low intensity, the low-hanging fruit. Legs are the point for the bike;
-upper body and trunk are for daily life and stay moderate all winter. Two sessions a
-week through Base 1 and Base 2, one a week from January, dropped two weeks before the
-first race. About 45 to 60 minutes each.
+Full-body, low intensity, the low-hanging fruit. Legs are the point for the bike and
+for running; upper body and trunk are for daily life and stay moderate. Two sessions a
+week in base, one a week once a build starts, dropped about two weeks before a target
+event. About 45 to 60 minutes each.
 
-- **Introduction (7–20 Sep 2026, for this winter).** Learn the movements at loads that feel easy, 2–3 sets of
+- **Introduction (the first two weeks of a strength block; 7–20 Sep 2026 was the
+  first).** Learn the movements at loads that feel easy, 2–3 sets of
   10–12. Goblet squat, Romanian deadlift, split squat, hip thrust; push-ups or dumbbell
   press, rows, overhead press; plank, dead bug, pallof press. The first session produces
   the worst soreness of the winter whatever you do, and **a light first session is what
   makes the second week's mild** — the repeated-bout effect, and the whole reason these
   two weeks are light.
-- **From 21 Sep.** Lower body 3–4 sets of 6–8, heavy but with two reps in hand, squat
-  and deadlift progressing each week. Upper body 3 sets of 8–10.
+- **After the introduction** (from 21 Sep 2026 the first time). Lower body 3–4 sets of
+  6–8, heavy but with two reps in hand, squat and deadlift progressing each week. Upper
+  body 3 sets of 8–10.
+- **The running work goes in the same sessions** *(27 Nov 2026)*, for the left leg
+  (see *The rider*): single-leg calf raises, straight and bent-knee, slow and off a
+  step, with an extra set on the left; split squats and step-downs left first, the knee
+  over the second toe even at less load; side-lying hip abduction and single-leg glute
+  bridges. A combined session still fits in about an hour.
 - **Gym A** is the heavy lower-body session with the upper work attached; it goes on
   the Q1 day, in the evening, at least three hours after the ride, six is better. Carbs
   and 20–40 g of protein in the gap. The ride comes first because it is the priority.
 - **Gym B** is the lighter one, upper-body emphasis with single-leg and hip work,
   after the long ride. It tolerates tired legs.
-- **Low cadence is the on-bike half** — 50–60 rpm seated (55–65 in Base 1; *changed 25 Oct 2026* to spare the knees, ridden at 55 on a 110 bpm metronome) at tempo (the band is in `PLAN.md`), the Q2 slot
-  every base week, and it does well on the trainer where holding a cadence is easy.
+- **Low cadence is the on-bike half** — 50–60 rpm seated (55–65 until *changed 25 Oct 2026* to spare the knees, ridden at 55 on a 110 bpm metronome) at tempo (the band is in `PLAN.md`), a Q2
+  staple in base, and it does well on the trainer where holding a cadence is easy.
   **Hold the cadence, not the watts,** if the two conflict.
 
 ### The trainer
@@ -141,28 +180,30 @@ roughly 40% less load — not an equivalent; projected load prices that honestly
 the ~170 minute-10 check indoors). The rider has asked for the trainer notes to be
 rewritten **later**, once the garage is settled. Do not edit them until he says so.
 
-### The HRV test — the one open experiment
+### Morning HRV and RHR — how to read them
 
-The summer refuted the acute case in both directions. The rider's standing hypothesis
-is that a suppressed HRV matters more **week on week in training**, and only when
-bedtime and sleep were normal and nothing else explains it. Base 2 is eight weeks of
-steady loading, which is the laboratory the summer never had. **Protocol:** record the
-weekly mean of morning HRV and RHR against the **fixed April–August 2026 baseline,
-48.4 ms / 52.7 bpm**, with the rolling four-week mean kept only as a second view
-*(changed 22 Oct 2026: the rolling mean hides a slow slide, because each new low looks
-normal against the four weeks before it)*. A week is flagged when HRV sits about 10%
-under the baseline (below ~43.5 ms) with normal sleep and no external cause, or when
-RHR runs 3 bpm or more above it. `PLAN.md` carries the table by period. **The score
-is what the *following* week's Q1 and Q2 deliver** — completion, watts and feel, not
-how the next morning felt. Judge at the end of Base 2.
+The summer refuted the acute case in both directions (see *Chronic freshness reads;
+acute readiness doesn't*). The rider's standing hypothesis is that a suppressed HRV
+matters more **week on week in training**, and only when bedtime and sleep were normal
+and nothing else explains it. Testing it takes a stretch of steady loading; whether the
+current block is testing it, and its table by period, are in `PLAN.md`. **Protocol:**
+record the weekly mean of morning HRV and RHR against the **fixed April–August 2026
+baseline, 48.4 ms / 52.7 bpm**, with the rolling four-week mean kept only as a second
+view *(changed 22 Oct 2026: the rolling mean hides a slow slide, because each new low
+looks normal against the four weeks before it)*. Show the July–August line (~52 ms,
+50–52 bpm) next to it. April–May sat at 43–48 ms, so an autumn low can be ordinary
+semester rather than suppression. A week is flagged when HRV sits about 10% under the
+baseline (below ~43.5 ms) with normal sleep and no external cause, or when RHR runs 3
+bpm or more above it. **The score is what the *following* week's Q1 and Q2 deliver** —
+completion, watts and feel, not how the next morning felt.
 
 Three things the summer says about the protocol *(23 Sep 2026)*. The −10% flag was
 crossed in **1 of 16** summer weeks, which had an external cause and was followed by a
 good week, so eight weeks may yield one flag or none. Morning HRV runs **~3.6 ms lower
 after a late night**, so "normal bedtime" needs the roster's late shifts, not just the
-sleep score. And **19–23 Sep already shows the pattern** — five-day HRV 44.2, RHR 54.6,
-the worst since late June, in the biggest load week of the season and the first
-working-load gym week. Record it as a dry run; it gates nothing.
+sleep score. And **19–23 Sep 2026 already showed the pattern** — five-day HRV 44.2, RHR
+54.6, the worst since late June, in the biggest load week of the season and the first
+working-load gym week. It gated nothing.
 
 ## Where everything lives
 
@@ -178,10 +219,8 @@ this skill ── what outlasts the block: the rules, the rider, the kit, the me
                           what was eaten ─▶ Cronometer, via the `cronometer` MCP
 ```
 
-- `PLAN.md` — the block's plan, in Markdown since 7 Nov 2026. Season context, the
-  calendar of phases, zones, the week and its slots, the trainer as set up this block,
-  the ramp, the Base 2 targets table, strength loads, reading the weeks and the HRV
-  baseline, the sketch after Christmas, references. The rules are not in it; they are
+- `PLAN.md` — the block's plan, in Markdown since 7 Nov 2026; what it holds is listed
+  under *Where to look*. The rules are not in it; they are
   in this skill. It carries **no day cells**: a placed week lives in the
   calendar and `workouts.json` only. The old typst plan, with the day tables of weeks
   1–3, is in `archive/`. Nothing renders or compiles anymore. `ftp_bands.py`,
@@ -394,6 +433,30 @@ materially harder to hold, and rain below about 8 °C is the combination that en
 rides early — check it the evening before and dress for it rather than shortening the
 ride.
 
+## Runs
+
+Runs reach intervals.icu from the watch, typed `Run`, with pace and heart rate and no
+power. What is known so far:
+
+- **Coming back to running:** no run more than about 10% longer than the longest of
+  the last 30 days (Frandsen 2025: a jump in a single run's length predicted injury,
+  weekly mileage ratios did not), and add a run before lengthening any. The aerobic
+  engine from cycling is far ahead of the tendons, bone and calves, so breathing will
+  not say stop. Stiffness that fades in the first minutes is fine. Pain that grows
+  during a run, a limp, or a shin still sore the next morning means the bike that day.
+- **Run heart rate is a weak channel** *(rider, 27 Nov 2026)*. Strides and pace changes
+  lift it for minutes afterwards, so a run's average says little. If a claim needs it,
+  bin HR by pace at matched speeds with the warm-up dropped (the Z2-curve method), and
+  say which runs held strides.
+- **Ground-contact balance** is `stance_time_balance` in the original FIT (chest-strap
+  running dynamics); intervals.icu does not show it, and Garmin Connect shows which
+  side is lower. Read it by speed: easy running is the near-symmetric case, fast
+  running the one that exposes the left side.
+- **The push tooling carries no runs.** `garmin/push.py` and `icu/push.py` push rides
+  and lifts only, so a planned run is a calendar event plus an `UNSTRUCTURED` line in
+  `fuel.py`, priced as the ride of equal cost: 40 min easy is ~7 km, ~455 kcal at
+  ~1 kcal/kg/km, which is 0.67 h at 165 W.
+
 ## Cronometer — what was actually eaten
 
 Logged intake comes from the **`cronometer` MCP**. The tool descriptions say what each
@@ -468,10 +531,11 @@ exist and what they cost.
   scheduled workouts are just cleanup later. Two weeks is the natural window, because
   that is how far ahead the roster is known.
 
-### Pushing a test, specifically — the January one (`PLAN.md`, *After Christmas*)
+### Pushing a test, specifically
 
 The protocol is the summer's: **one 20-minute step**, an openable band taken from the
-evidence (Sep 1's second quarter says **303–307 W**), and a lift at minute 12. Two
+evidence (for the test after 1 Sep 2026, that test's second quarter gave
+**303–307 W**), and a lift at minute 12. Two
 details, both learned the expensive way on Aug 24 2026:
 
 - **A test is one workout step, not three.** Garmin makes every step its own lap, so
@@ -498,7 +562,8 @@ The calendar is edited by hand, and everything else has to follow it. After a ch
 | either of the above | `python nutrition/fuel.py`, then update the 🍽 event of every day whose target moved |
 | a ride was completed | `python review/sessions.py`, and the verdict in `review/log.json` |
 | a target or phase, once the rider agrees | `PLAN.md`, with an inline *Changed <date>: … because …* |
-| a rule or a lasting finding about the rider, once he agrees | this skill (`~/nixos/home/programs/claude-code/coach/body.md`, then rebuild), the same way |
+| a run placed | the calendar event · an `UNSTRUCTURED` line in `fuel.py` (see *Runs*) |
+| a lasting insight — a trend that will probably matter to future plans too — once he agrees | this skill (`~/nixos/home/programs/claude-code/coach/body.md`, then rebuild), with a dated note. **Never** for a change to the current block (see *Where to look*) |
 
 **`UNSTRUCTURED` in `fuel.py` is the one that silently rots.** A prose session that
 is in neither `workouts` nor `notes` nor that table contributes zero exercise energy,
@@ -510,9 +575,10 @@ the `0.85 × FTP` threshold deciding which seconds count as "work" for every his
 rep temperature, and `workouts.json`'s prices every past day's planned fuel target. A
 scalar bump would therefore not update the past; it would silently restate it. Both
 files take a list of `{"from": "<ISO date>", "ftp": <W>}` **bands** instead (a bare
-number still works and means "this FTP for all dates"). The winter repo starts at
-**`{"from": "2026-09-02", "ftp": 293}`**; the summer repo's 275 runs to 2026-09-01 and
-**must not be edited**. **Add a band after the January test, and only if it moves the number.
+number still works and means "this FTP for all dates"). Each block's
+`workouts.json` opens on the band carried from the last test (the 2026–27 winter:
+**`{"from": "2026-09-02", "ftp": 293}`**); the summer repo's 275 runs to 2026-09-01 and
+**must not be edited**. **Add a band after a test, and only if it moves the number.
 Never change one that has dates behind it.** Implementation and tests live in
 `ftp_bands.py`, symlinked from the summer repo.
 
@@ -525,9 +591,9 @@ evidence, that evidence is a row in a session log — the summer plan's for the 
 rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 Sep
 2026 corrections below come from `review/audit-2026-09-23/`.
 
-- **Hold the FTP.** 293 from 2 Sep, from a clean 20-minute test. **One test, in early
-  January** *(v2.1, 22 Oct 2026; v1 held it to Tue 16 Feb, now an optional second
-  test)*, and a new band only if it moves the number. Targets are ridden as
+- **Hold the FTP.** The written number (in `PLAN.md`; 293 from the 1 Sep 2026 test)
+  stands until a clean 20-minute test moves it, and a new band only if it moves the
+  number. When the test falls is the block's call. Targets are ridden as
   *ceilings you are allowed to beat* — drift over and note it, never rescale the
   document off a good session or a doubt — and the rider may ride under them. intervals.icu's eFTP is watched, not adopted. Never
   rescale off a session with a hole in it: the summer's substitution estimate
@@ -535,8 +601,8 @@ rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 
   conservative, not neutral.
 - **Time-in-zone before watts.** The sweet-spot progression adds minutes at the same
   watts before it adds watts — **30 → 40 → 45 → 60 → 75 → 80** minutes in zone at
-  258–275, and only then a threshold touch *(v2.1 climbs it slower: 75, 80 and the
-  threshold touch moved to January)*. This is the only lever this document pulls
+  258–275, and only then a threshold touch *(a block may climb it slower;
+  its pace is in `PLAN.md`)*. This is the only lever this document pulls
   on the threshold, and the summer's number rose alongside it (48 min at 273 W → 45 at
   275.6 → 55.5 at 277.1, then +20 W on the test) — **alongside, not provably because
   of**: the same weeks held five VO2 sessions, the Ospel crit and +13 CTL, and two
@@ -555,9 +621,9 @@ rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 
   has no data yet. Five sessions, confounded with heat, so a flag, not a gate. Prefer
   3×15 over 2×22, 3×20 over 2×30, **4×20 over 2×40** — a choice, not a finding: rep
   length itself has not separated a good session from a bad one.
-- **Watts are the guardrail on endurance days; heart rate tracks drift.** 165–215 W
-  **held** — a target, not a ceiling to drift under. On a bad day, ride the bottom of
-  the band and keep the hours before cutting time *(v2.1)*. The measured curve is far looser
+- **Watts are the guardrail on endurance days; heart rate tracks drift.** The Z2 band
+  (`PLAN.md`; 165–215 W at 293) **held** — a target, not a ceiling to drift under. On a bad day, ride the bottom of
+  the band and keep the hours before cutting time *(22 Oct 2026)*. The measured curve is far looser
   than the watts and cannot set the ceiling: 160–180 W → 119–121 bpm, 200–220 W →
   128–132. Three hours at 200 W is ~140 TSS against ~100 at 170 at FTP 293. **Commutes
   are Z1 transport, real and worth keeping, and *not* the endurance day** — budgeting
@@ -628,7 +694,7 @@ rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 
   one nine days later opened from the record and negative-split to **+21.9 W** on the
   same protocol — against a test the stitch also broke, so that overstates what pacing
   alone bought. Quarters are the proof: 303.9 / 305.3 / 271.9 / 267.3 against 299.6 /
-  305.9 / 313.0 / 317.3. Every number in this document, including the January opening
+  305.9 / 313.0 / 317.3. Every number in this document, including a test's opening
   band, comes from something the rider has done. **When a goal number and an evidence
   number disagree, write the evidence number down** — and note that the failure mode
   is the plan's, not the rider's.
@@ -641,7 +707,7 @@ rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 
   not separate good sessions from bad; the *chronic* half rests on one taper, Sep 1
   *(23 Sep 2026)*. **Do not gate a session, a test or a race on morning HRV, RHR or sleep
   score — record it and ride.** The *week-on-week* case is the rider's hypothesis and
-  is untested; Base 2 is what tests it, see *The HRV test*.
+  is untested; see *Morning HRV and RHR*.
 
 ## Working style
 
@@ -672,7 +738,7 @@ rules, this block's for the new ones. **Cite the row; don't retell it.** The 23 
 
 Orient first, always:
 
-1. Read `PLAN.md`: the opening and the **phase section and targets covering whatever
+1. Read the current block's `PLAN.md` (see *Where to look*): the opening and the **phase section and targets covering whatever
    day is being asked about**. It is long; grep for the heading
    rather than reading it whole.
 2. Read `review/sessions.json` for what the block has delivered so far.
@@ -688,7 +754,7 @@ not days. Say so, and place the week against the roster rather than inventing a 
 - **Asks for data** — "pull the last 3 days", or a claim only the API can settle:
   fetch, then review against the current week. Did quality sessions match their
   targets in watts, duration and reps? Was the sweet-spot time-in-zone what the
-  progression asked for? Were endurance days actually *held* at 165–215 rather than
+  progression asked for? Were endurance days actually *held* inside the Z2 band rather than
   drifted under? Did the gym sessions happen, and did the day after stay easy? Volume
   and projected load against plan?
 - **Asks a question** — answer it from `PLAN.md` and the session log, citing the rows
