@@ -403,11 +403,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794520348,
-        "narHash": "sha256-OTBhma9CO1F+tbLXBuj5zk+Bgc8UCbT9G9zPzgVGWbg=",
+        "lastModified": 1795818714,
+        "narHash": "sha256-R5f4RD6zm1SI0/UlTOtHpcRSuXRvsFgkf4xm8r9Q73Y=",
         "owner": "o-x-e-y",
         "repo": "route-cli",
-        "rev": "e52ed87785fb048a3e6f56fc28ae49448a9971fb",
+        "rev": "7701c56ec0ad919b103b89bbf42a0df8227a64f9",
         "type": "github"
       },
       "original": {
