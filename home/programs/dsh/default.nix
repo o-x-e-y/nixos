@@ -22,18 +22,6 @@ let
 
   yq = lib.getExe pkgs.yq-go;
 
-  # Same derivations ../claude-code builds, so these exist with claude-code off.
-  weather = pkgs.writeShellApplication {
-    name = "weather";
-    runtimeInputs = with pkgs; [
-      curl
-      jq
-      coreutils
-      util-linux
-    ];
-    text = builtins.readFile ./../claude-code/weather/weather.sh;
-  };
-
   coachSkills = (import ./../claude-code/coach { inherit pkgs; }).skills;
   patheSkills = (import ./../claude-code/pathe { inherit pkgs; }).skills;
   routeSkills = (import ./../claude-code/route { inherit pkgs; }).skills;
@@ -335,10 +323,5 @@ in
         '') bundleVersionExemptions
       )
     );
-
-    # The coach skill calls this through the bash tool.
-    home.packages = [
-      weather
-    ];
   };
 }

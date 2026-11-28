@@ -52,6 +52,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    weather-cli = {
+      url = "github:o-x-e-y/weather-cli";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     deepseek-harness.url = "github:moraxyc/deepseek-harness.nix";
 
     disko = {
@@ -73,6 +78,7 @@
       pathe-cli,
       ortec-mcp,
       route-cli,
+      weather-cli,
       canvas-cli,
       deepseek-harness,
       disko,
@@ -104,6 +110,7 @@
                 pathe-cli.overlays.default
                 ortec-mcp.overlays.default
                 route-cli.overlays.default
+                weather-cli.overlays.default
                 canvas-cli.overlays.default
                 (final: _: {
                   # Upstream's cachix only holds dsh built from its own pinned
@@ -122,6 +129,7 @@
                 pathe-cli.homeManagerModules.default
                 ortec-mcp.homeManagerModules.default
                 route-cli.homeManagerModules.default
+                weather-cli.homeManagerModules.default
                 canvas-cli.homeManagerModules.default
               ];
             }
