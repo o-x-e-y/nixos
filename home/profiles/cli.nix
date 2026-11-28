@@ -34,6 +34,7 @@ in
     ../programs/pathe
     ../programs/route
     ../programs/ssh
+    ../programs/weather
   ];
 
   home.username = "${mainUser.username}";
