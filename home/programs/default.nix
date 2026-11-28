@@ -30,6 +30,7 @@
     ./ssh
     ./teams-for-linux
     ./vscodium
+    ./weather
     ./wiicompiled
     ./zed-editor
   ];
