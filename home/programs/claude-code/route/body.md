@@ -21,8 +21,9 @@ route --from "Pathé Tuschinski" --to 52.3731,4.8932 --depart "2026-11-14 22:40"
 link can't carry a place ID, so give `--from` and `--to` text Maps can't get
 wrong: a full address with its postcode or town, or coordinates.
 
-**Every call is one billed Google request**, capped locally at 600 per 7
-days. One call per direction answers the question:
+**Every call is 1 to 5 billed Google requests** (the plan, then re-plans
+around station changes), capped locally at 600 per 7 days. One call per
+direction answers the question:
 
 - `--arrive T` when something starts at a fixed time (a film, a shift, a
   lecture). It plans backwards: every option arrives at or before T.
@@ -34,6 +35,13 @@ in this conversation. On `local limit reached` or `Google quota reached`,
 stop and tell the user.
 
 It plans from the timetable: no live delays, platforms or disruptions.
+
+**Quick changes.** Google's walk between a train and a bus at a station is
+often longer than the change takes, so `route` also plans each such change
+as 2 minutes. Options found that way have `"quick_change": true` and a cut
+walk with `google_walk_min`. Offer one as the faster, tight choice next to
+Google's own option, and say how short the change is. When `quick_changes`
+has `left_out` or an `error`, say a faster option may have been missed.
 
 ## Places
 
