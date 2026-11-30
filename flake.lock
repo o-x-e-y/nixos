@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794522793,
-        "narHash": "sha256-aYeyIXSl5HYie7Lqvh/4WtEqDHsuLxhhdPAPR6WCMpY=",
+        "lastModified": 1796043420,
+        "narHash": "sha256-h8944UyccfuF6Y2aCHnb9/JzeyeMI5LsSOFGcqCvy4Y=",
         "owner": "o-x-e-y",
         "repo": "canvas-cli",
-        "rev": "47679710ad8ec927e67a84431bed410c99b3550b",
+        "rev": "9dc4fa323184103bdb0fc0ff02316dee87a4ecb2",
         "type": "github"
       },
       "original": {
@@ -319,11 +319,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795596862,
-        "narHash": "sha256-o8wyl4wnP3qbfJDgvtL7qHDXPQdhz6tq5OmvG7wSAIo=",
+        "lastModified": 1796046661,
+        "narHash": "sha256-yME035ZKnDXkbJAhTCAhamFVr9cF/kYoyXfD1kg/rY4=",
         "owner": "o-x-e-y",
         "repo": "ortec-mcp",
-        "rev": "8dbb8e322a26f59f096f65c35cfae23c3c6df93d",
+        "rev": "e26f40792f08f30d31948e787b557bf67cf98a4a",
         "type": "github"
       },
       "original": {
@@ -362,11 +362,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795815342,
-        "narHash": "sha256-Iz6zl9UkHTO/TSgs7PiDyQ29tuFwZO4Frt6ylLmUoSE=",
+        "lastModified": 1796046693,
+        "narHash": "sha256-HMPwasjRmZ0B7hDoTnlmFzOYMl2BziP2xTqZi/OhIjM=",
         "owner": "o-x-e-y",
         "repo": "pathe-cli",
-        "rev": "dbd41743b090b208ae5ef748d7b87a96e4c050e0",
+        "rev": "3235e1c6fe88c3f8003fd0439b2e9dc5451f51b3",
         "type": "github"
       },
       "original": {
@@ -422,11 +422,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795818714,
-        "narHash": "sha256-R5f4RD6zm1SI0/UlTOtHpcRSuXRvsFgkf4xm8r9Q73Y=",
+        "lastModified": 1796044958,
+        "narHash": "sha256-Gcjk+IN3djEleinoZRDukQt4qVhgqoiBl65BPV+8pRg=",
         "owner": "o-x-e-y",
         "repo": "route-cli",
-        "rev": "7701c56ec0ad919b103b89bbf42a0df8227a64f9",
+        "rev": "0b421781597594598e5fe37d5d0358efd24a470a",
         "type": "github"
       },
       "original": {
@@ -607,11 +607,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795881389,
-        "narHash": "sha256-4bSjlmWOfe7X4SNOptF8H2Fvss2fMZ9ZNvVNQVXsUAs=",
+        "lastModified": 1796044932,
+        "narHash": "sha256-QkJ5+fZ6bP/UOnX68lsuEo+hbwAoqWb9Aqto+lGbitk=",
         "owner": "o-x-e-y",
         "repo": "weather-cli",
-        "rev": "4fc5148ffa819806040c370df8734d638d70fdd7",
+        "rev": "8967bc681c275cec0827515647aa7d78e3af46a3",
         "type": "github"
       },
       "original": {
