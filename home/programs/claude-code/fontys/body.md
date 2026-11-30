@@ -7,6 +7,14 @@ Fontys assesses the process, not the code: whether the work followed a plan, and
 - The competences below decide what goes in and what gets weight. **Never name them** in a document: no codes, no titles, no "this demonstrates analysis". The work has to show them on its own.
 - Not every competence needs its own document. One document can cover several, or the work can be split into a project plan, research document, technical design, implementation report, test plan or development log. They follow the order of the work: analysis and research, advice, design, realisation and testing, then management and delivery.
 - **Skeleton only.** Set the document up, lay out its structure and propose its graphics, with notes per section on what belongs there. No finished prose unless the user asks for it in this conversation.
+- Build the structure on these questions, as headings that fit the document rather than a numbered list. A document that covers a smaller part of the work takes the questions it needs.
+  1. What is the problem or question?
+  2. Why does it matter?
+  3. How was it approached?
+  4. What is the result?
+  5. What is its quality?
+  6. How was that validated?
+  7. What is the next step?
 - Documents are Typst. **REQUIRED SUB-SKILL:** typst-writer.
 - Research is applied, not academic, but name the method with the ICT Research Methods vocabulary (Library, Field, Lab, Showroom, Workshop; <https://ictresearchmethods.nl>). Cite in IEEE style. File each method under the strategy below, even where its name suggests another (an expert interview is Library, a benchmark Showroom, prototyping Workshop):
   - Library, what already exists (theory, guidelines, products): available product analysis, best good and bad practices, community research, competitive analysis, design pattern research, expert interview, literature study, SWOT analysis
