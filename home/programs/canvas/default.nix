@@ -36,6 +36,7 @@ in
       defaults = {
         assignment = "personal";
         delete = "personal";
+        rubric = "personal";
         modules = "personal";
         outcomes = "personal";
         hand-in = "general";
