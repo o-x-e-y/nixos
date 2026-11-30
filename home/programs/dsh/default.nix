@@ -37,7 +37,7 @@ let
 
   # Nothing in dsh asks before `canvas assignment` or plain `ledger` (both
   # write); only the skill text does.
-  canvasSubmitSkills = (import ./../claude-code/canvas-submit { inherit pkgs; }).skills;
+  canvasSkills = (import ./../claude-code/canvas { inherit pkgs; }).skills;
 
   dsh-usage = pkgs.callPackage ./usage.nix { inherit (pkgs) dsh; };
 
@@ -66,7 +66,7 @@ let
           - ${fontysSkills}
           - ${fontysCoachSkills}
           - ${typstWriterSkills}
-          - ${canvasSubmitSkills}
+          - ${canvasSkills}
     - id: tool-skill
       disabled: false
 
