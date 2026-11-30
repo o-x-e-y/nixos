@@ -102,8 +102,8 @@
 
               claudeCodeOverride = {
                 enable = true;
-                version = "2.1.330";
-                hash = "sha256-1To/mquTyHu6CBPREBZ3Z3tFcQCCT1w2BP6pkVrFI3o=";
+                version = "2.1.332";
+                hash = "sha256-6fU3KOCT+5vqfpx1CUts/X5qgu43ke+78iI41mlfYiA=";
               };
 
               nixpkgs.overlays = [
