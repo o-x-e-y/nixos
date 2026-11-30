@@ -26,7 +26,7 @@ let
   fontys = import ./fontys { inherit pkgs; };
   fontys-coach = import ./fontys-coach { inherit pkgs; };
   typst-writer = import ./typst-writer { inherit pkgs; };
-  canvas-submit = import ./canvas-submit { inherit pkgs; };
+  canvas = import ./canvas { inherit pkgs; };
 
   # Prints the `version` + `hash` lines to paste into flake.nix for
   # claudeCodeOverride (hosts/default/claude-code-override.nix), which fetches
@@ -215,7 +215,7 @@ in
         fontys = fontys.commandText;
         fontys-coach = fontys-coach.commandText;
         typst-writer = typst-writer.commandText;
-        canvas-submit = canvas-submit.commandText;
+        canvas = canvas.commandText;
       };
     };
 
