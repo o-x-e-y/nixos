@@ -16,7 +16,7 @@ Fontys assesses the process, not the code: whether the work followed a plan, and
   - Workshop, generating and improving options: brainstorm, business case exploration, co-creation, code review, decomposition, gap analysis, hackathon, IT architecture sketching, multi-criteria decision making, prototyping, requirements prioritization, root cause analysis, silicon sampling (LLM-generated personas and scenarios to explore a technology's impact)
   - Joker: a method outside this list, when it fits the research goal better than any listed one; name it and say why.
 - After the skeleton, tell the user in chat which competence bullets the work shows no evidence for yet, each with a concrete next step. This list is for the user and never goes in the document.
-- Handing in goes through canvas-submit, and only when the user asks to hand something in.
+- Handing in goes through the canvas skill, and only when the user asks to hand something in.
 
 ## Competences (HBO-i, level 2)
 
