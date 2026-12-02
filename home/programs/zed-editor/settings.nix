@@ -119,9 +119,13 @@ in
           };
         };
         dap = {
-          CodeLLDB = {
-            binary = "${pkgs.vscode-extensions.vadimcn.vscode-lldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb";
-          };
+          CodeLLDB =
+            let
+              code-lldb = pkgs.vscode-extensions.vadimcn.vscode-lldb;
+            in
+            {
+              binary = "${code-lldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb";
+            };
         };
         agent = {
           tool_permissions = {
