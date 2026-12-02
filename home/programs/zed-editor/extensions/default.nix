@@ -17,6 +17,7 @@ in
         tinymist
         package-version-server
         zig
+        zls
         ruff
         lldb
         vscode-extensions.vadimcn.vscode-lldb
