@@ -60,7 +60,7 @@
   };
 
   programs.bash.shellAliases = {
-    "zed" = "${pkgs.zed-editor}/bin/zeditor";
+    "zed" = "zeditor";
     "code" = "${pkgs.vscodium}/bin/codium";
     "edit-sops" = "EDITOR=\"codium --wait\" sops ~/nixos/secrets/secrets.yaml";
   };
