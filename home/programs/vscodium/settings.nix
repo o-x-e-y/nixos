@@ -7,7 +7,8 @@
 let
   cfg = config.apps.vscodium;
   host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
-  font-size = 15.5;
+  theme = import ../../theme.nix;
+  font-size = theme.font.size.editor;
 in
 {
   config = lib.mkIf (cfg.enable && cfg.useSettings) {
@@ -19,14 +20,14 @@ in
           "git.enableSmartCommit" = true;
           "git.mergeEditor" = true;
           "editor.fontSize" = font-size;
-          "editor.fontFamily" = "JetBrainsMonoNL Nerd Font Mono";
+          "editor.fontFamily" = theme.font.family;
           "editor.formatOnSave" = true;
-          "editor.rulers" = [ 100 ];
+          "editor.rulers" = [ theme.lineLength ];
           "editor.wordWrap" = "wordWrapColumn";
-          "editor.wordWrapColumn" = 100;
+          "editor.wordWrapColumn" = theme.lineLength;
           "debug.console.fontSize" = font-size;
           "terminal.integrated.fontSize" = font-size;
-          "terminal.integrated.fontFamily" = "JetBrainsMonoNL Nerd Font Mono";
+          "terminal.integrated.fontFamily" = theme.font.family;
           "window.autoDetectColorScheme" = true;
           "workbench.colorTheme" = "Vim Dark Hard";
           "workbench.iconTheme" = "gruvbox-material-icon-theme";
