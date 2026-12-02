@@ -61,6 +61,16 @@ in
           Rust = {
             # language_servers = ["rust-analyzer" "tailwindcss-language-server"];
           };
+          Python = {
+            language_servers = [
+              "ty"
+              "ruff"
+            ];
+            formatter = [
+              { code_action = "source.organizeImports.ruff"; }
+              { language_server.name = "ruff"; }
+            ];
+          };
           TypeScript = {
             tab_size = 2;
           };
@@ -95,6 +105,12 @@ in
                 nixos.expr = "${host}.options";
                 home-manager.expr = "${host}.options.home-manager.users.type.getSubOptions []";
               };
+            };
+          };
+          ty = {
+            binary = {
+              path = lib.getExe pkgs.ty;
+              arguments = [ "server" ];
             };
           };
           ruff = {

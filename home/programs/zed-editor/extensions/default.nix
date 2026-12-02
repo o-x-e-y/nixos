@@ -46,7 +46,6 @@ in
           make
           nix
           plantuml
-          pylsp
           python-requirements
           rainbow-csv
           # scss
