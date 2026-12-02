@@ -21,7 +21,7 @@ in
         {
           context = "Terminal";
           bindings = {
-            "ctrl+t" = "workspace::NewTerminal";
+            "ctrl-t" = "workspace::NewTerminal";
           };
         }
         {
