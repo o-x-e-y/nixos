@@ -6,6 +6,8 @@
 }:
 let
   cfg = config.apps.vscodium;
+  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
+  font-size = 15.5;
 in
 {
   config = lib.mkIf (cfg.enable && cfg.useSettings) {
@@ -16,11 +18,20 @@ in
           "git.confirmSync" = false;
           "git.enableSmartCommit" = true;
           "git.mergeEditor" = true;
-          "editor.fontSize" = 16;
-          "debug.console.fontSize" = 16;
-          "terminal.integrated.fontSize" = 16;
+          "editor.fontSize" = font-size;
+          "editor.fontFamily" = "JetBrainsMonoNL Nerd Font Mono";
+          "editor.formatOnSave" = true;
+          "editor.rulers" = [ 100 ];
+          "editor.wordWrap" = "wordWrapColumn";
+          "editor.wordWrapColumn" = 100;
+          "debug.console.fontSize" = font-size;
+          "terminal.integrated.fontSize" = font-size;
+          "terminal.integrated.fontFamily" = "JetBrainsMonoNL Nerd Font Mono";
+          "window.autoDetectColorScheme" = true;
           "workbench.colorTheme" = "Vim Dark Hard";
           "workbench.iconTheme" = "gruvbox-material-icon-theme";
+          "workbench.preferredDarkColorTheme" = "Vim Dark Hard";
+          "workbench.preferredLightColorTheme" = "Gruvbox Dark Soft";
           "window.zoomLevel" = 0.2;
           "window.zoomPerWindow" = false;
           "files.autoSave" = "afterDelay";
@@ -32,7 +43,31 @@ in
           "explorer.confirmDelete" = false;
           "explorer.confirmDragAndDrop" = false;
           "explorer.confirmPasteNative" = false;
+          "files.associations" = {
+            "*.h" = "c";
+            "*.casm" = "asm-intel-x86-generic";
+            "*.dof" = "json";
+          };
           "[nix]"."editor.tabSize" = 2;
+          "[markdown]"."editor.tabSize" = 4;
+          "[javascript]"."editor.tabSize" = 2;
+          "[typescript]"."editor.tabSize" = 2;
+          "[typescriptreact]"."editor.tabSize" = 2;
+          "[python]" = {
+            "editor.defaultFormatter" = "charliermarsh.ruff";
+            "editor.codeActionsOnSave"."source.organizeImports.ruff" = "explicit";
+          };
+          "nix.enableLanguageServer" = true;
+          "nix.serverPath" = lib.getExe pkgs.nixd;
+          "nix.serverSettings".nixd = {
+            formatting.command = [ (lib.getExe pkgs.nixfmt) ];
+            options = {
+              nixos.expr = "${host}.options";
+              home-manager.expr = "${host}.options.home-manager.users.type.getSubOptions []";
+            };
+          };
+          "zig.path" = lib.getExe pkgs.zig;
+          "zig.zls.path" = lib.getExe pkgs.zls;
           "database-client.autoSync" = true;
           "tinymist.serverPath" = lib.getExe pkgs.tinymist;
         };
