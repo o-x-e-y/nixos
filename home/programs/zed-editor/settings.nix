@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.apps.zed-editor;
+  theme = import ../../theme.nix;
   host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
 in
 {
@@ -18,10 +19,10 @@ in
         };
         base_keymap = "VSCode";
         ui_font_size = 16;
-        buffer_font_size = 15.5;
+        buffer_font_size = theme.font.size.editor;
         # buffer_font_weight = 100;
         ui_font_family = "Noto Sans";
-        buffer_font_family = "JetBrainsMonoNL Nerd Font Mono";
+        buffer_font_family = theme.font.family;
         # buffer_font_family = "Noto Sans Mono";
         theme = {
           mode = "system";
@@ -34,8 +35,8 @@ in
             milliseconds = 1000;
           };
         };
-        wrap_guides = [ 100 ];
-        preferred_line_length = 100;
+        wrap_guides = [ theme.lineLength ];
+        preferred_line_length = theme.lineLength;
         soft_wrap = "preferred_line_length";
         journal = {
           hour_format = "hour24";
