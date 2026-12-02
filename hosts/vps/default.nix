@@ -50,10 +50,8 @@ in
   # once openssh is on.
   sops.age.keyFile = lib.mkForce null;
 
-  # initialPassword is public in this repo, so the account gets no usable
-  # password here; sudo goes by SSH key instead.
+  # The account gets no usable password; sudo goes by SSH key instead.
   users.users.${user} = {
-    initialPassword = lib.mkForce null;
     hashedPassword = "!";
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKoFsLeOkRzhSxj96/RQ3xVPgAAmoBMDsvfvTyZ7pdEa oxey@nixos"
