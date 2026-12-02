@@ -47,7 +47,6 @@ in
     mold
     sqlite
     glow
-    bat
     speedtest-cli
     fend
   ];
