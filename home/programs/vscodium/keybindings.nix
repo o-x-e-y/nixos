@@ -28,6 +28,11 @@ in
             key = "shift+escape";
             command = "workbench.action.toggleMaximizedPanel";
           }
+          {
+            key = "ctrl+t";
+            command = "workbench.action.terminal.new";
+            when = "terminalFocus";
+          }
         ];
       };
     };

@@ -26,6 +26,14 @@ in
             jebbs.plantuml
             jnoortheen.nix-ide
             jdinhlife.gruvbox
+            charliermarsh.ruff
+            astral-sh.ty
+            vadimcn.vscode-lldb
+            ziglang.vscode-zig
+            james-yu.latex-workshop
+            humao.rest-client
+            mikestead.dotenv
+            pkgs.vscode-extensions."13xforever".language-x86-64-assembly
 
             # bradlc.vscode-tailwindcss
             # austenc.tailwind-docs
@@ -33,8 +41,6 @@ in
             # huber-baste.msgpack
             # github.vscode-github-actions
             # ms-vscode.makefile-tools
-            # charliermarsh.ruff
-            # ms-python.python
             # qwtel.sqlite-viewer
           ]
           ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
