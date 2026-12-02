@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.apps.git;
+  cfg = config.apps.konsole;
   username = mainUser.username;
 in
 {
