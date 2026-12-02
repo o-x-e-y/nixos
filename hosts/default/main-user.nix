@@ -21,7 +21,7 @@ in
   config = lib.mkIf cfg.enable {
     users.users.${cfg.username} = {
       isNormalUser = true;
-      description = "main user";
+      description = "Oxey";
       initialPassword = "waddahell";
       shell = pkgs.bash;
       extraGroups = [
