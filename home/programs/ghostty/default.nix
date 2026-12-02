@@ -6,6 +6,8 @@
 }:
 let
   cfg = config.apps.ghostty;
+  theme = import ../../theme.nix;
+  inherit (theme) colors;
 in
 {
   options.apps.ghostty = {
@@ -21,9 +23,8 @@ in
       enable = true;
 
       settings = {
-        # Matches the Konsole profile font.
-        font-family = "JetBrainsMonoNL Nerd Font Mono";
-        font-size = 12;
+        font-family = theme.font.family;
+        font-size = theme.font.size.terminal;
 
         theme = "vim-dark-hard";
 
@@ -31,29 +32,11 @@ in
         window-decoration = "none";
       };
 
-      # Ported 1:1 from home/programs/konsole/vim-dark-hard.colorscheme.
       themes.vim-dark-hard = {
-        palette = [
-          "0=#3c3836"
-          "1=#cc241d"
-          "2=#98971a"
-          "3=#d79921"
-          "4=#458588"
-          "5=#b16286"
-          "6=#689d6a"
-          "7=#a89984"
-          "8=#928374"
-          "9=#fb4934"
-          "10=#b8bb26"
-          "11=#fabd2f"
-          "12=#83a598"
-          "13=#d3869b"
-          "14=#8ec07c"
-          "15=#ebdbb2"
-        ];
-        background = "1d2021";
-        foreground = "ebdbb2";
-        cursor-color = "ebdbb2";
+        palette = lib.imap0 (i: color: "${toString i}=#${color}") (colors.normal ++ colors.bright);
+        background = colors.background;
+        foreground = colors.foreground;
+        cursor-color = colors.foreground;
       };
     };
 
