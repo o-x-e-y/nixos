@@ -45,7 +45,6 @@
   environment.systemPackages = with pkgs; [
     git
     nixd
-    nil
     gcc
     nixfmt
     fd

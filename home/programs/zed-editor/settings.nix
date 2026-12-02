@@ -68,6 +68,7 @@ in
           };
           Nix = {
             tab_size = 2;
+            language_servers = [ "nixd" ];
             formatter = {
               external = {
                 command = "nixfmt";
