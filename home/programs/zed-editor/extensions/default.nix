@@ -14,6 +14,7 @@ in
       extraPackages = with pkgs; [
         nixd
         nixfmt
+        rust-analyzer
         tinymist
         package-version-server
         zig
