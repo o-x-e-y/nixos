@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.apps.zed-editor;
+  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
 in
 {
   config = lib.mkIf (cfg.enable && cfg.useSettings) {
@@ -85,6 +86,14 @@ in
               };
               cargo = {
                 allFeatures = false;
+              };
+            };
+          };
+          nixd = {
+            settings = {
+              options = {
+                nixos.expr = "${host}.options";
+                home-manager.expr = "${host}.options.home-manager.users.type.getSubOptions []";
               };
             };
           };
