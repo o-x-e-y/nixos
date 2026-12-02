@@ -22,7 +22,6 @@ in
     users.users.${cfg.username} = {
       isNormalUser = true;
       description = "Oxey";
-      initialPassword = "waddahell";
       shell = pkgs.bash;
       extraGroups = [
         "networkmanager"
