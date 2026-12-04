@@ -13,20 +13,10 @@ let
     command = "${usage-guard}/bin/claude-usage-guard";
   };
 
-  # Each renders one document for both this and ../dsh.
-  coach = import ./coach { inherit pkgs; };
-  pathe = import ./pathe { inherit pkgs; };
-  ortec = import ./ortec { inherit pkgs; };
-  route = import ./route { inherit pkgs; };
-  boxd = import ./boxd {
+  skills = import ./skills.nix {
     inherit pkgs;
-    inherit (config.apps.boxd) user;
+    boxdUser = config.apps.boxd.user;
   };
-  ledger = import ./ledger { inherit pkgs; };
-  fontys = import ./fontys { inherit pkgs; };
-  fontys-coach = import ./fontys-coach { inherit pkgs; };
-  typst-writer = import ./typst-writer { inherit pkgs; };
-  canvas = import ./canvas { inherit pkgs; };
 
   # Prints the `version` + `hash` lines to paste into flake.nix for
   # claudeCodeOverride (hosts/default/claude-code-override.nix), which fetches
@@ -205,18 +195,7 @@ in
 
       context = builtins.readFile ./context.md;
 
-      commands = {
-        coach = coach.commandText;
-        pathe = pathe.commandText;
-        ortec = ortec.commandText;
-        route = route.commandText;
-        boxd = boxd.commandText;
-        ledger = ledger.commandText;
-        fontys = fontys.commandText;
-        fontys-coach = fontys-coach.commandText;
-        typst-writer = typst-writer.commandText;
-        canvas = canvas.commandText;
-      };
+      commands = lib.mapAttrs (_: skill: skill.commandText) skills;
     };
 
     programs.bash.shellAliases."claude-guarded" = "CLAUDE_USAGE_GUARD=1 claude";

@@ -1,17 +1,16 @@
 {
   config,
+  osConfig,
   lib,
   pkgs,
   ...
 }:
 let
   cfg = config.apps.claude-code;
-
-  # cronometer-api-mcp is not in nixpkgs, and nixpkgs' python3Packages.mcp
-  # (1.27.1) is below the >=1.29 it requires, so it is run from PyPI through
-  # uvx rather than built here. Pinned, and pointed at nixpkgs' Python so uv
-  # never downloads a non-NixOS interpreter.
-  cronometer-mcp-version = "0.2.1";
+  server = import ./server.nix {
+    inherit pkgs;
+    timeZone = osConfig.time.timeZone;
+  };
 in
 {
   config = lib.mkIf cfg.enable {
@@ -22,18 +21,10 @@ in
     programs.mcp = {
       enable = true;
 
-      servers.cronometer = {
-        command = lib.getExe' pkgs.uv "uvx";
-        args = [
-          "--python"
-          "${pkgs.python314}/bin/python3"
-          "cronometer-api-mcp==${cronometer-mcp-version}"
-        ];
-        env = {
+      servers.cronometer = server // {
+        env = server.env // {
           CRONOMETER_USERNAME.file = "/run/secrets/cronometer-email";
           CRONOMETER_PASSWORD.file = "/run/secrets/cronometer-password";
-          CRONOMETER_ACCOUNT_TZ = "Europe/Amsterdam";
-          UV_PYTHON_DOWNLOADS = "never";
         };
       };
     };
