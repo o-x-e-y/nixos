@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796043420,
-        "narHash": "sha256-h8944UyccfuF6Y2aCHnb9/JzeyeMI5LsSOFGcqCvy4Y=",
+        "lastModified": 1796404484,
+        "narHash": "sha256-p+JyQCxnyJsK35VgJZGSM3msyBUwXcejJWbQyqnSC/k=",
         "owner": "o-x-e-y",
         "repo": "canvas-cli",
-        "rev": "9dc4fa323184103bdb0fc0ff02316dee87a4ecb2",
+        "rev": "48a743906eb70c596d40eb927f5492df437fc359",
         "type": "github"
       },
       "original": {

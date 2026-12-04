@@ -41,7 +41,6 @@ in
         outcomes = "personal";
         hand-in = "general";
       };
-      feedback.enable = true;
     };
   };
 }
