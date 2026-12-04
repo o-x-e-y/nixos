@@ -28,14 +28,23 @@
         displayBrightness = 80;
         keyboardBrightness = 50;
         whenLaptopLidClosed = "lockScreen";
+        # PowerDevil only honours the locked timeout while turning the display
+        # off when idle is on, so the unlocked one is the longest it allows
+        # (about a week) to keep the display on while in use.
+        turnOffDisplay = {
+          idleTimeout = 600000;
+          idleTimeoutWhenLocked = "immediately";
+        };
       };
       battery = {
         displayBrightness = 80;
         keyboardBrightness = 0;
         whenLaptopLidClosed = "sleep";
+        turnOffDisplay.idleTimeoutWhenLocked = "immediately";
       };
       lowBattery = {
         whenLaptopLidClosed = "sleep";
+        turnOffDisplay.idleTimeoutWhenLocked = "immediately";
       };
     };
 
@@ -102,6 +111,9 @@
 
     configFile = {
       kwinrc.Xwayland.Scale = 1.25;
+      # Set to false from System Settings at some point; plasma-manager has no
+      # option for it.
+      powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
     };
   };
 }
