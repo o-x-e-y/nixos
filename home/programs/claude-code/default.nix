@@ -47,6 +47,16 @@ let
           "$(nix hash convert --hash-algo sha256 --to sri "$checksum")"
       '';
     };
+
+  claude-limits = pkgs.writeShellApplication {
+    name = "claude-limits";
+    runtimeInputs = [ pkgs.jq ];
+    text = ''
+      claude -p "reply ok" --model haiku >/dev/null 2>&1 \
+        || echo "refresh failed, showing last values" >&2
+      jq -r '"5h \(.five_hour.used_percentage)% resets \(.five_hour.resets_at | localtime | strftime("%a %H:%M")) · 7d \(.seven_day.used_percentage)% resets \(.seven_day.resets_at | localtime | strftime("%a %H:%M"))"' "$HOME/.claude/rate-limits.json"
+    '';
+  };
 in
 {
   # One directory per integration. Each owns its package, its credentials and
@@ -204,6 +214,7 @@ in
       pkgs.claude-monitor
       pkgs.trash-cli
       claude-hash
+      claude-limits
     ];
   };
 }
