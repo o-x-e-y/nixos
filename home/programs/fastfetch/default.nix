@@ -20,7 +20,8 @@ in
       enable = true;
       settings = {
         logo = {
-          source = ./../../../public/ansi-23/dofblush.ansi;
+          type = "command-raw";
+          source = "cat \"$(shuf -n1 -e ${./../../../public/ansi-23}/*)\"";
         };
         display = {
           separator = ": ";
