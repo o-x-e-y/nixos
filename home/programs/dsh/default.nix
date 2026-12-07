@@ -26,12 +26,13 @@ let
   yq = lib.getExe pkgs.yq-go;
 
   # Nothing in dsh asks before `canvas assignment` or plain `ledger` (both
-  # write); only the skill text does. ortec isn't loaded here yet.
+  # write); only the skill text does. ortec isn't loaded here yet, and
+  # pr-followup stays out because `gh pr review` posts to a team's repo.
   skillDirs = lib.mapAttrsToList (_: skill: skill.skills) (
     removeAttrs (import ../claude-code/skills.nix {
       inherit pkgs;
       boxdUser = config.apps.boxd.user;
-    }) [ "ortec" ]
+    }) [ "ortec" "pr-followup" ]
   );
 
   dsh-usage = pkgs.callPackage ./usage.nix { inherit (pkgs) dsh; };

@@ -17,4 +17,5 @@ in
   fontys-coach = skill ./fontys-coach;
   typst-writer = skill ./typst-writer;
   canvas = skill ./canvas;
+  pr-followup = skill ./pr-followup;
 }
