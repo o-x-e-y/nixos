@@ -27,6 +27,8 @@ let
   port = 9317;
   contextWindow = 32768;
 
+  context = import ../claude-code/context.nix { inherit lib; };
+
   # pr-followup stays out: `gh pr review` posts to a team's repo.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
     removeAttrs (import ../claude-code/skills.nix {
@@ -101,6 +103,13 @@ in
       enable = true;
       package = pi;
       mutableSettings = true;
+      # pi has neither subagents nor a Google Calendar connection.
+      context = context.render (
+        removeAttrs (context.paragraphs { }) [
+          "subagents"
+          "calendar"
+        ]
+      );
       settings = {
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";

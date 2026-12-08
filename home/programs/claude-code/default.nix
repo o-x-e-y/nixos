@@ -13,6 +13,8 @@ let
     command = "${usage-guard}/bin/claude-usage-guard";
   };
 
+  context = import ./context.nix { inherit lib; };
+
   skills = import ./skills.nix {
     inherit pkgs;
     boxdUser = config.apps.boxd.user;
@@ -209,7 +211,7 @@ in
         };
       };
 
-      context = builtins.readFile ./context.md;
+      context = context.render (context.paragraphs { });
 
       commands = lib.mapAttrs (_: skill: skill.commandText) skills;
     };

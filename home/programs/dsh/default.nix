@@ -37,6 +37,8 @@ let
 
   dsh-usage = pkgs.callPackage ./usage.nix { inherit (pkgs) dsh; };
 
+  context = import ../claude-code/context.nix { inherit lib; };
+
   # To pin a bundle ahead of upstream, copy its package.nix and state the
   # pnpmDeps hash. Overriding `src` alone silently reuses upstream's pnpmDeps
   # FOD, whose name and hash don't change, and pnpm dies offline.
@@ -211,7 +213,10 @@ in
       };
     };
 
-    home.file."${dshHome}/AGENTS.md".source = ../claude-code/context.md;
+    # No calendar: dsh has no Google Calendar connection.
+    home.file."${dshHome}/AGENTS.md".text = context.render (
+      removeAttrs (context.paragraphs { subagentModel = "deepseek-flash"; }) [ "calendar" ]
+    );
 
     programs.dsh = {
       enable = true;
