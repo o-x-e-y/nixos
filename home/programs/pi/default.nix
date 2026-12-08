@@ -25,7 +25,7 @@ let
 
   model = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
   port = 9317;
-  contextWindow = 32768;
+  contextWindow = 65536;
 
   context = import ../claude-code/context.nix { inherit lib; };
 
@@ -238,10 +238,13 @@ in
         "--port ${toString port}"
         "--n-gpu-layers 99"
         "--flash-attn on"
-        # A second slot for the calendar agent, so it doesn't evict the
-        # session's cached prompt.
-        "--ctx-size ${toString (2 * contextWindow)}"
+        # The calendar agent gets its own slot in one shared KV pool. When it
+        # runs, the waiting session's slot is saved to the RAM prompt cache and
+        # cleared, then restored afterwards; 2 GiB holds one full window.
+        "--ctx-size ${toString contextWindow}"
         "--parallel 2"
+        "--kv-unified"
+        "--cache-ram 2048"
         "--temp 1.0"
         "--top-p 0.95"
         "--min-p 0"
