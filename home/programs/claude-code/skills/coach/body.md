@@ -563,7 +563,7 @@ The calendar is edited by hand, and everything else has to follow it. After a ch
 | a ride was completed | `python review/sessions.py`, and the verdict in `review/log.json` |
 | a target or phase, once the rider agrees | `PLAN.md`, with an inline *Changed <date>: … because …* |
 | a run placed | the calendar event · an `UNSTRUCTURED` line in `fuel.py` (see *Runs*) |
-| a lasting insight — a trend that will probably matter to future plans too — once he agrees | this skill (`~/nixos/home/programs/claude-code/coach/body.md`, then rebuild), with a dated note. **Never** for a change to the current block (see *Where to look*) |
+| a lasting insight — a trend that will probably matter to future plans too — once he agrees | this skill (`~/nixos/home/programs/claude-code/skills/coach/body.md`, then rebuild), with a dated note. **Never** for a change to the current block (see *Where to look*) |
 
 **`UNSTRUCTURED` in `fuel.py` is the one that silently rots.** A prose session that
 is in neither `workouts` nor `notes` nor that table contributes zero exercise energy,
