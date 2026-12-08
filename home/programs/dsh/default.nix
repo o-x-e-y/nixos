@@ -29,7 +29,7 @@ let
   # write); only the skill text does. ortec isn't loaded here yet, and
   # pr-followup stays out because `gh pr review` posts to a team's repo.
   skillDirs = lib.mapAttrsToList (_: skill: skill.skills) (
-    removeAttrs (import ../claude-code/skills.nix {
+    removeAttrs (import ../claude-code/skills {
       inherit pkgs;
       boxdUser = config.apps.boxd.user;
     }) [ "ortec" "pr-followup" ]

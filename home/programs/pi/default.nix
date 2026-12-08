@@ -31,7 +31,7 @@ let
 
   # pr-followup stays out: `gh pr review` posts to a team's repo.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
-    removeAttrs (import ../claude-code/skills.nix {
+    removeAttrs (import ../claude-code/skills {
       inherit pkgs;
       boxdUser = config.apps.boxd.user;
     }) [ "pr-followup" ]
