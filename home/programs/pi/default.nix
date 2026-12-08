@@ -78,6 +78,26 @@ in
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
 
+    # Google's OAuth server has no dynamic client registration, so pi signs in
+    # with a client of our own from Google Cloud.
+    home.file.".pi/agent/mcp.json".source = (pkgs.formats.json { }).generate "pi-mcp.json" {
+      mcpServers.gcal = {
+        url = "https://calendarmcp.googleapis.com/mcp/v1";
+        description = "Google Calendar: the user's calendars, events and free time";
+        exposure = "direct";
+        oauth = {
+          clientId = "59030903070-gefdp91nep12nufq7o91lejqdiksa3vp.apps.googleusercontent.com";
+          clientSecret = "!cat /run/secrets/gcal-pi-secret";
+          callbackPort = 8765;
+          scope = lib.concatMapStringsSep " " (s: "https://www.googleapis.com/auth/calendar.${s}") [
+            "calendarlist.readonly"
+            "events"
+            "events.freebusy"
+          ];
+        };
+      };
+    };
+
     systemd.user.services.llama-server = {
       Unit = {
         Description = "llama.cpp server for MiniCPM5";
@@ -103,13 +123,8 @@ in
       enable = true;
       package = pi;
       mutableSettings = true;
-      # pi has neither subagents nor a Google Calendar connection.
-      context = context.render (
-        removeAttrs (context.paragraphs { }) [
-          "subagents"
-          "calendar"
-        ]
-      );
+      # pi has no subagents.
+      context = context.render (removeAttrs (context.paragraphs { }) [ "subagents" ]);
       settings = {
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";
