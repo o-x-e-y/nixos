@@ -42,6 +42,7 @@ in
           "home-stop"
           "home-weather"
           "weather-places"
+          "gcal-pi-secret"
         ]
         (_: {
           owner = user;
