@@ -1,4 +1,4 @@
-# Each renders one document for both Claude Code and ../dsh.
+# Each renders one document for both Claude Code and ../../dsh.
 { pkgs, boxdUser }:
 let
   skill = dir: import dir { inherit pkgs; };

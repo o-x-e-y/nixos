@@ -15,7 +15,7 @@ let
 
   context = import ./context.nix { inherit lib; };
 
-  skills = import ./skills.nix {
+  skills = import ./skills {
     inherit pkgs;
     boxdUser = config.apps.boxd.user;
   };
