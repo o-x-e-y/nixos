@@ -38,6 +38,7 @@
     wheelwizard
     google-chrome
     git-fame
+    wl-clipboard
 
     # (pkgs.writeShellScriptBin "cc" "${pkgs.gcc}/bin/gcc")
   ];
