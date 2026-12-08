@@ -173,6 +173,14 @@ let
       pkgs.jq
     ];
     text = ''
+      # pi only takes a subcommand as its first argument, so these skip the
+      # flag below, and they don't need the model either.
+      case "''${1:-}" in
+        install | remove | uninstall | update | list | config | auth | mcp)
+          exec ${lib.getExe pkgs.pi-coding-agent} "$@"
+          ;;
+      esac
+
       systemd-run --user --collect --quiet \
         --property=Wants=llama-server.service \
         --property=After=llama-server.service \
