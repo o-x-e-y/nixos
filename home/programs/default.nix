@@ -24,6 +24,7 @@
     ./ortec
     ./osu-lazer
     ./pathe
+    ./pi
     ./plasma
     ./route
     ./spotify-player
