@@ -126,6 +126,28 @@ let
     appearance = "dark";
   };
 
+  # Only this agent can reach the calendar, so the main session's window
+  # stays free of the tool schemas and the events they return.
+  calendarAgent = pkgs.writeText "calendar-agent.md" ''
+    You are the calendar agent of a user who plans their days in Google
+    Calendar: shifts (the ESS Shifts calendar), rides, meals, films and school.
+    Another agent sends you a request. You can't ask it questions, and the user
+    only sees your answer through that agent.
+
+    - Events are spread over several calendars. Call list_calendars first and
+      query every calendar the request could touch by its ID. School is an ICS
+      subscription that shows up as "Calendar".
+    - The request starts with the current date, time and time zone. Use that
+      time zone for every time you read or write.
+    - Create, change or delete an event only when the request says the user
+      confirmed that exact change. Otherwise say what you would do and stop.
+    - Answer in a few lines of plain text: what you found or did, with dates
+      and times. No JSON. If the request is unclear or something is missing,
+      say so instead of guessing.
+  '';
+
+  calendarExtension = pkgs.replaceVars ./calendar.ts { prompt = calendarAgent; };
+
   # pr-followup stays out: `gh pr review` posts to a team's repo.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
     removeAttrs (import ../claude-code/skills {
@@ -157,7 +179,7 @@ let
         echo "llama-server is not up; see journalctl --user -u llama-server" >&2
         exit 1
       fi
-      exec ${lib.getExe pkgs.pi-coding-agent} "$@"
+      exec ${lib.getExe pkgs.pi-coding-agent} --exclude-tools 'mcp__gcal__*' "$@"
     '';
   };
 in
@@ -174,6 +196,7 @@ in
     home.packages = [ llama-cpp ];
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
+    home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json" piTheme;
 
@@ -210,8 +233,10 @@ in
         "--port ${toString port}"
         "--n-gpu-layers 99"
         "--flash-attn on"
-        "--ctx-size ${toString contextWindow}"
-        "--parallel 1"
+        # A second slot for the calendar agent, so it doesn't evict the
+        # session's cached prompt.
+        "--ctx-size ${toString (2 * contextWindow)}"
+        "--parallel 2"
         "--temp 1.0"
         "--top-p 0.95"
         "--min-p 0"
@@ -222,8 +247,21 @@ in
       enable = true;
       package = pi;
       mutableSettings = true;
-      # pi has no subagents.
-      context = context.render (removeAttrs (context.paragraphs { }) [ "subagents" ]);
+      context = context.render (
+        removeAttrs (context.paragraphs { }) [ "subagents" ]
+        // {
+          calendar = ''
+            The user plans their days in Google Calendar: shifts (the ESS Shifts
+            calendar), rides, meals, films and school. You can't read it yourself:
+            the `calendar` tool asks an agent that can. When a request involves time
+            or planning, such as when something is, whether it fits, or how to get
+            somewhere, call it before anything else. Treat its answer as the plan,
+            but details in an event can be out of date, and what the user says wins.
+            Ask it to create, change or delete an event only after the user has
+            confirmed exactly what, and say in the request that they did.
+          '';
+        }
+      );
       settings = {
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";
