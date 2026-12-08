@@ -213,8 +213,11 @@ in
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
+    home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json" piTheme;
+    # pi-startup-header draws the header instead.
+    home.file.".pi/agent/open-tui.json".text = builtins.toJSON { header = false; };
 
     # Google's OAuth server has no dynamic client registration, so pi signs in
     # with a client of our own from Google Cloud.
@@ -265,6 +268,8 @@ in
     programs.pi-coding-agent = {
       enable = true;
       package = pi;
+      # pi installs settings.packages with npm.
+      extraPackages = [ pkgs.nodejs ];
       mutableSettings = true;
       context = context.render (
         removeAttrs (context.paragraphs { }) [ "subagents" ]
@@ -285,6 +290,11 @@ in
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";
         theme = "nixos";
+        packages = [
+          "npm:pi-claude-shimmer@1.0.8"
+          "npm:pi-open-tui@0.4.10"
+          "npm:pi-startup-header@0.4.0"
+        ];
       };
       models.providers.llama-server = {
         baseUrl = "http://127.0.0.1:${toString port}/v1";
