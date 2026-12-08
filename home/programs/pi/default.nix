@@ -168,7 +168,10 @@ let
   # own cgroup, which empties the scope and stops the server mid-load.
   pi = pkgs.writeShellApplication {
     name = "pi";
-    runtimeInputs = [ pkgs.curl ];
+    runtimeInputs = [
+      pkgs.curl
+      pkgs.jq
+    ];
     text = ''
       systemd-run --user --collect --quiet \
         --property=Wants=llama-server.service \
