@@ -148,12 +148,17 @@ let
 
   calendarExtension = pkgs.replaceVars ./calendar.ts { prompt = calendarAgent; };
 
-  # pr-followup stays out: `gh pr review` posts to a team's repo.
+  # pr-followup stays out: `gh pr review` posts to a team's repo. coach and
+  # boxd load 14.5k and 5.5k tokens, too much of a 32k context window.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
     removeAttrs (import ../claude-code/skills {
       inherit pkgs;
       boxdUser = config.apps.boxd.user;
-    }) [ "pr-followup" ]
+    }) [
+      "pr-followup"
+      "coach"
+      "boxd"
+    ]
   );
 
   # Each session starts a unit that wants llama-server and lives until pi
