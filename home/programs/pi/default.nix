@@ -251,7 +251,15 @@ in
     home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
     home.file.".pi/agent/extensions/web.ts".source = webExtension;
-    home.file.".pi/agent/extensions/pi-permission-system/config.json".source = ./permissions.jsonc;
+    # pi-automode's `*` is a plain glob, so `bash(x *)` doesn't match a bare `x`.
+    home.file.".pi/agent/extensions/pi-automode/config.json".text =
+      let
+        automode = import ./automode.nix;
+        withBare = lib.concatMap (
+          r: [ r ] ++ lib.optional (lib.hasSuffix " *)" r) "${lib.removeSuffix " *)" r})"
+        );
+      in
+      builtins.toJSON (automode // { permissions = lib.mapAttrs (_: withBare) automode.permissions; });
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json" piTheme;
     # pi-startup-header draws the header instead.
@@ -328,8 +336,8 @@ in
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";
         theme = "nixos";
-        # Extensions run inside pi with the user's full permissions, and the
-        # permission system only gates the model's tool calls, not extensions.
+        # Extensions run inside pi with the user's full permissions, and
+        # pi-automode only gates the model's tool calls, not extensions.
         # Versions are pinned, so a package only changes when its version here
         # does: audit a package independently before adding it or bumping it.
         packages = [
@@ -344,7 +352,7 @@ in
             extensions = [ ];
             prompts = [ ];
           }
-          "npm:@gotgenes/pi-permission-system@47.0.0"
+          "npm:@czottmann/pi-automode@1.18.0"
         ];
       };
       # pi-stash takes ctrl+s. alt+s works in any terminal; the ctrl+shift keys
