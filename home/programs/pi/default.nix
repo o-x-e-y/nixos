@@ -198,6 +198,18 @@ let
       exec ${lib.getExe pkgs.pi-coding-agent} --exclude-tools 'mcp__gcal__*' "$@"
     '';
   };
+  # Input can come from curl, so the model gets no tools to act on what a page
+  # tells it.
+  llm = pkgs.writeShellApplication {
+    name = "llm";
+    text = ''
+      exec ${lib.getExe pi} -p --no-session --no-tools --no-skills \
+        --no-extensions --no-context-files --no-mcp --no-prompt-templates \
+        --no-themes --system-prompt ${lib.escapeShellArg systemPrompt} "$@"
+    '';
+  };
+
+  systemPrompt = "Do what the request asks with the input you are given. Reply with only the result, without a preamble or closing remarks, so it can be piped into another program.";
 in
 {
   options.apps.pi = {
@@ -209,7 +221,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ llama-cpp ];
+    home.packages = [
+      llama-cpp
+      llm
+    ];
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
