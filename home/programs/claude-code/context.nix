@@ -72,9 +72,8 @@ in
 
   render =
     selected:
-    assert lib.assertMsg (lib.all (name: lib.elem name order) (lib.attrNames selected))
-      "context.nix: every paragraph needs a place in `order`";
-    lib.concatMapStringsSep "\n" (name: selected.${name}) (
-      lib.filter (name: selected ? ${name}) order
-    );
+    assert lib.assertMsg (lib.all (name: lib.elem name order) (
+      lib.attrNames selected
+    )) "context.nix: every paragraph needs a place in `order`";
+    lib.concatMapStringsSep "\n" (name: selected.${name}) (lib.filter (name: selected ? ${name}) order);
 }
