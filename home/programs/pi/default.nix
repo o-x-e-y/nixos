@@ -250,6 +250,7 @@ in
     home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
     home.file.".pi/agent/extensions/web.ts".source = webExtension;
+    home.file.".pi/agent/extensions/pi-permission-system/config.json".source = ./permissions.jsonc;
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json" piTheme;
     # pi-startup-header draws the header instead.
@@ -326,6 +327,10 @@ in
         defaultProvider = "llama-server";
         defaultModel = "minicpm5";
         theme = "nixos";
+        # Extensions run inside pi with the user's full permissions, and the
+        # permission system only gates the model's tool calls, not extensions.
+        # Versions are pinned, so a package only changes when its version here
+        # does: audit a package independently before adding it or bumping it.
         packages = [
           "npm:pi-claude-shimmer@1.0.8"
           "npm:pi-open-tui@0.4.10"
@@ -342,6 +347,7 @@ in
             extensions = [ ];
             prompts = [ ];
           }
+          "npm:@gotgenes/pi-permission-system@47.0.0"
         ];
       };
       # pi-stash takes ctrl+s. alt+s works in any terminal; the ctrl+shift keys

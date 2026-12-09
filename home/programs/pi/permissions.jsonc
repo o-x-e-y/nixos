@@ -1,0 +1,82 @@
+// Config for @gotgenes/pi-permission-system, started from Claude Code's
+// permission lists in ../claude-code/default.nix. The last matching rule in
+// each map wins, so every map runs from its fallback to allow, ask and deny.
+{
+  "permission": {
+    "*": "ask",
+    "read": "allow",
+    "grep": "allow",
+    "find": "allow",
+    "ls": "allow",
+    "web": "allow",
+    "bash": {
+      "*": "ask",
+      "git diff *": "allow",
+      "ls *": "allow",
+      "* --version": "allow",
+      "grep *": "allow",
+      "cat *": "allow",
+      "cargo *": "allow",
+      "plantuml *": "allow",
+      "find *": "allow",
+      "typst compile *": "allow",
+      "wasm-pack *": "allow",
+      "trash-put *": "allow",
+      "intervals-icu *": "allow",
+      "pathe *": "allow",
+      "boxd *": "allow",
+      "ortec shifts *": "allow",
+      "ortec swaps *": "allow",
+      "ortec swap-candidates *": "allow",
+      "ortec leaves *": "allow",
+      "ortec leave-types *": "allow",
+      "ortec preferences *": "allow",
+      "ortec working-with *": "allow",
+      "route *": "allow",
+      "ledger --json *": "allow",
+
+      // Claude Code allows curl because its auto mode classifier still
+      // reviews each call. pi has no such layer, and a page its web agent
+      // read can steer this session, so curl asks.
+      "curl *": "ask",
+
+      "cargo publish *": "deny",
+      "npm publish *": "deny",
+      "twine upload *": "deny",
+      "git push --force *": "deny",
+      "git push -f *": "deny",
+      "git reset --hard *": "deny",
+      "git clean -f *": "deny",
+      "find * -delete*": "deny",
+      "find * -exec rm *": "deny",
+      "find * -execdir rm *": "deny",
+      "sops *": "deny"
+    },
+    "path": {
+      "*": "allow",
+      "~/.config/sops": "deny",
+      "~/.config/sops/*": "deny",
+      "/run/secrets": "deny",
+      "/run/secrets/*": "deny"
+    },
+    "path_read": {
+      "*": "allow",
+      ".env": "deny",
+      "*/.env": "deny",
+      "*/.env.*": "deny",
+      "secrets/*": "deny",
+      "~/.ssh/*": "deny",
+      "~/.gnupg/*": "deny",
+      "~/.aws/credentials": "deny",
+      "*.pem": "deny",
+      "*.key": "deny"
+    },
+    "external_directory": {
+      "*": "ask",
+      "~/Repos": "allow",
+      "~/Repos/*": "allow",
+      "~/Documents/fontys": "allow",
+      "~/Documents/fontys/*": "allow"
+    }
+  }
+}
