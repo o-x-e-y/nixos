@@ -10,6 +10,7 @@ in
   imports = [
     ./extensions
     ./keymaps.nix
+    ./local-model.nix
     ./settings.nix
   ];
 

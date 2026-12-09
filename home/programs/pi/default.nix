@@ -24,7 +24,10 @@ let
       });
 
   model = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
-  port = 9317;
+  port = 9318;
+  # Other programs connect here, which starts llama-server until they've been
+  # idle for a while; pi connects to the port above and keeps it up itself.
+  socketPort = 9317;
   contextWindow = 65536;
 
   context = import ../claude-code/context.nix { inherit lib; };
@@ -239,6 +242,17 @@ in
       default = true;
       description = "Enable pi, a minimal coding harness, with a local MiniCPM5 llama-server";
     };
+    model = lib.mkOption {
+      type = lib.types.attrs;
+      readOnly = true;
+      default = {
+        baseUrl = "http://127.0.0.1:${toString socketPort}/v1";
+        id = "minicpm5";
+        name = "MiniCPM5 15B-A2.5B";
+        inherit contextWindow;
+      };
+      description = "The local model's OpenAI-compatible endpoint, for other programs";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -293,7 +307,7 @@ in
       Service.ExecStart = lib.concatStringsSep " " [
         (lib.getExe' llama-cpp "llama-server")
         "--model ${lib.escapeShellArg model}"
-        "--alias minicpm5"
+        "--alias ${cfg.model.id}"
         "--host 127.0.0.1"
         "--port ${toString port}"
         "--n-gpu-layers 99"
@@ -309,6 +323,28 @@ in
         "--top-p 0.95"
         "--min-p 0"
       ];
+      # Units ordered after this one wait until the model has loaded.
+      Service.ExecStartPost = pkgs.writeShellScript "llama-server-ready" ''
+        until ${lib.getExe pkgs.curl} -sf http://127.0.0.1:${toString port}/health >/dev/null; do
+          sleep 0.5
+        done
+      '';
+      Service.TimeoutStartSec = 120;
+    };
+
+    systemd.user.sockets.llama-proxy = {
+      Unit.Description = "Starts llama-server on the first request";
+      Socket.ListenStream = "127.0.0.1:${toString socketPort}";
+      Install.WantedBy = [ "sockets.target" ];
+    };
+
+    systemd.user.services.llama-proxy = {
+      Unit = {
+        Description = "Proxy to llama-server";
+        Requires = [ "llama-server.service" ];
+        After = [ "llama-server.service" ];
+      };
+      Service.ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min 127.0.0.1:${toString port}";
     };
 
     programs.pi-coding-agent = {
@@ -334,7 +370,7 @@ in
       );
       settings = {
         defaultProvider = "llama-server";
-        defaultModel = "minicpm5";
+        defaultModel = cfg.model.id;
         theme = "nixos";
         # Extensions run inside pi with the user's full permissions, and
         # pi-automode only gates the model's tool calls, not extensions.
@@ -368,8 +404,7 @@ in
         apiKey = "none";
         models = [
           {
-            id = "minicpm5";
-            name = "MiniCPM5 15B-A2.5B";
+            inherit (cfg.model) id name;
             reasoning = true;
             inherit contextWindow;
             compat.thinkingFormat = "qwen-chat-template";
