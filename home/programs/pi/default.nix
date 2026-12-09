@@ -165,6 +165,7 @@ let
 
   webExtension = pkgs.replaceVars ./web.ts {
     prompt = webAgent;
+    search = ./web-search.ts;
     guard = ./web-guard.ts;
   };
 
@@ -336,12 +337,8 @@ in
           "npm:pi-open-tui@0.4.10"
           "npm:pi-startup-header@0.4.0"
           "npm:@nicknisi/pi-stash@0.2.2"
-          # Installed for the web agent, which loads their tools itself; the
-          # main session gets none of them.
-          {
-            source = "npm:@blazer2k/pi-searxng@0.3.1";
-            extensions = [ ];
-          }
+          # Installed for the web agent, which loads its fetch tool itself; the
+          # main session gets none of it.
           {
             source = "npm:pi-quiver@6.19.0";
             extensions = [ ];
