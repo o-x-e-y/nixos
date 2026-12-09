@@ -21,6 +21,7 @@
   modules = {
     kanata.enable = true;
     opentabletdriver.enable = true;
+    searx.enable = true;
   };
 
   boot.loader.systemd-boot.enable = true;
