@@ -6,6 +6,7 @@ import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent"
 import { Type } from "typebox";
 
 const PROMPT = "@prompt@";
+const SEARCH = "@search@";
 const GUARD = "@guard@";
 
 export default function (pi: ExtensionAPI) {
@@ -27,7 +28,7 @@ export default function (pi: ExtensionAPI) {
         "--print",
         "--no-session",
         "--no-extensions",
-        "--extension", join(packages, "@blazer2k", "pi-searxng", "index.ts"),
+        "--extension", SEARCH,
         "--extension", join(packages, "pi-quiver", "extensions", "fetch.ts"),
         "--extension", GUARD,
         "--no-skills",
@@ -40,10 +41,20 @@ export default function (pi: ExtensionAPI) {
       if (ctx.model) args.push("--model", `${ctx.model.provider}/${ctx.model.id}`);
       args.push(params.question);
 
+      // fetch sends GitHub links through gh, which must not be logged in here.
+      // The gh wrapper reads its token from GH_TOKEN_FILE.
+      const { GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN, ...env } = process.env;
+
       const { answer, error } = await new Promise<{ answer: string; error?: string }>((resolve) => {
         const child = spawn(process.execPath, args, {
           cwd: pages,
-          env: { ...process.env, SEARXNG_URL: "http://127.0.0.1:8888" },
+          env: {
+            ...env,
+            SEARXNG_URL: "http://127.0.0.1:8888",
+            PI_WEB_MODEL_URL: ctx.model?.baseUrl ?? "",
+            GH_CONFIG_DIR: pages,
+            GH_TOKEN_FILE: "/var/empty/gh-token",
+          },
           stdio: ["ignore", "pipe", "pipe"],
           signal,
         });
