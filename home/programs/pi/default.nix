@@ -294,7 +294,15 @@ in
           "npm:pi-claude-shimmer@1.0.8"
           "npm:pi-open-tui@0.4.10"
           "npm:pi-startup-header@0.4.0"
+          "npm:@nicknisi/pi-stash@0.2.2"
         ];
+      };
+      # pi-stash takes ctrl+s. alt+s works in any terminal; the ctrl+shift keys
+      # its README suggests need the Kitty keyboard protocol.
+      keybindings = {
+        "app.models.save" = [ "alt+s" ];
+        "app.thinking.save" = [ "alt+s" ];
+        "app.session.toggleSort" = [ "alt+s" ];
       };
       models.providers.llama-server = {
         baseUrl = "http://127.0.0.1:${toString port}/v1";
