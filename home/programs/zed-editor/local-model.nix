@@ -20,7 +20,12 @@ in
             name = pi.model.id;
             display_name = pi.model.name;
             max_tokens = pi.model.contextWindow;
-            capabilities.tools = false;
+            capabilities = {
+              tools = false;
+              images = false;
+              parallel_tool_calls = false;
+              prompt_cache_key = false;
+            };
           }
         ];
       };
