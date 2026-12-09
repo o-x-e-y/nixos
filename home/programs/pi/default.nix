@@ -9,19 +9,17 @@ let
 
   # nixpkgs' llama-cpp (1.1.0, build 12774) predates MiniCPM5 support, which
   # landed in b12847. Drop this override once nixpkgs catches up.
-  llama-cpp =
-    (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs
-      (old: {
-        version = "b13056";
-        src = pkgs.fetchFromGitHub {
-          owner = "ggml-org";
-          repo = "llama.cpp";
-          tag = "b13056";
-          hash = "sha256-lE/w4gO6np/FBDVaSpweU2KAUsB+mnbMJX4Kbk7MJbo=";
-        };
-        npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
-        cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
-      });
+  llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
+    version = "b13056";
+    src = pkgs.fetchFromGitHub {
+      owner = "ggml-org";
+      repo = "llama.cpp";
+      tag = "b13056";
+      hash = "sha256-lE/w4gO6np/FBDVaSpweU2KAUsB+mnbMJX4Kbk7MJbo=";
+    };
+    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+    cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
+  });
 
   model = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
   port = 9318;
@@ -49,85 +47,92 @@ let
   # a palette colour into the background.
   tint =
     percent: hex:
-    lib.concatMapStrings (
-      i:
-      let
-        channel = s: lib.fromHexString (builtins.substring i 2 s);
-      in
-      lib.fixedWidthString 2 "0" (
-        lib.toHexString ((channel hex * percent + channel bg * (100 - percent)) / 100)
+    lib.concatMapStrings
+      (
+        i:
+        let
+          channel = s: lib.fromHexString (builtins.substring i 2 s);
+        in
+        lib.fixedWidthString 2 "0" (
+          lib.toHexString ((channel hex * percent + channel bg * (100 - percent)) / 100)
+        )
       )
-    ) [ 0 2 4 ];
+      [
+        0
+        2
+        4
+      ];
 
-  piTheme = lib.mapAttrsRecursive (_: hex: "#${hex}") {
-    colors = {
-      accent = yellow;
-      border = blue;
-      borderAccent = yellow;
-      borderMuted = gray;
-      success = green;
-      error = red;
-      warning = builtins.elemAt colors.normal 3;
-      inherit muted;
-      dim = gray;
-      text = fg;
-      thinkingText = gray;
-      selectedBg = tint 25 blue;
-      scrollbarTrack = bg1;
-      scrollbarThumb = gray;
-      searchMatchBg = tint 30 yellow;
-      userMessageBg = tint 18 blue;
-      userMessageText = fg;
-      customMessageBg = tint 18 purple;
-      customMessageText = muted;
-      customMessageLabel = purple;
-      toolPendingBg = bg1;
-      toolSuccessBg = tint 15 green;
-      toolErrorBg = tint 15 red;
-      toolTitle = fg;
-      toolOutput = muted;
-      mdHeading = yellow;
-      mdLink = blue;
-      mdLinkUrl = gray;
-      mdCode = aqua;
-      mdCodeBlock = green;
-      mdCodeBlockBorder = gray;
-      mdQuote = muted;
-      mdQuoteBorder = gray;
-      mdHr = gray;
-      mdListBullet = aqua;
-      toolDiffAdded = green;
-      toolDiffRemoved = red;
-      toolDiffContext = muted;
-      syntaxComment = gray;
-      syntaxKeyword = red;
-      syntaxFunction = aqua;
-      syntaxVariable = blue;
-      syntaxString = green;
-      syntaxNumber = purple;
-      syntaxType = yellow;
-      syntaxOperator = fg;
-      syntaxPunctuation = muted;
-      thinkingOff = gray;
-      thinkingMinimal = builtins.elemAt colors.normal 4;
-      thinkingLow = blue;
-      thinkingMedium = aqua;
-      thinkingHigh = yellow;
-      thinkingXhigh = purple;
-      thinkingMax = red;
-      bashMode = green;
+  piTheme =
+    lib.mapAttrsRecursive (_: hex: "#${hex}") {
+      colors = {
+        accent = yellow;
+        border = blue;
+        borderAccent = yellow;
+        borderMuted = gray;
+        success = green;
+        error = red;
+        warning = builtins.elemAt colors.normal 3;
+        inherit muted;
+        dim = gray;
+        text = fg;
+        thinkingText = gray;
+        selectedBg = tint 25 blue;
+        scrollbarTrack = bg1;
+        scrollbarThumb = gray;
+        searchMatchBg = tint 30 yellow;
+        userMessageBg = tint 18 blue;
+        userMessageText = fg;
+        customMessageBg = tint 18 purple;
+        customMessageText = muted;
+        customMessageLabel = purple;
+        toolPendingBg = bg1;
+        toolSuccessBg = tint 15 green;
+        toolErrorBg = tint 15 red;
+        toolTitle = fg;
+        toolOutput = muted;
+        mdHeading = yellow;
+        mdLink = blue;
+        mdLinkUrl = gray;
+        mdCode = aqua;
+        mdCodeBlock = green;
+        mdCodeBlockBorder = gray;
+        mdQuote = muted;
+        mdQuoteBorder = gray;
+        mdHr = gray;
+        mdListBullet = aqua;
+        toolDiffAdded = green;
+        toolDiffRemoved = red;
+        toolDiffContext = muted;
+        syntaxComment = gray;
+        syntaxKeyword = red;
+        syntaxFunction = aqua;
+        syntaxVariable = blue;
+        syntaxString = green;
+        syntaxNumber = purple;
+        syntaxType = yellow;
+        syntaxOperator = fg;
+        syntaxPunctuation = muted;
+        thinkingOff = gray;
+        thinkingMinimal = builtins.elemAt colors.normal 4;
+        thinkingLow = blue;
+        thinkingMedium = aqua;
+        thinkingHigh = yellow;
+        thinkingXhigh = purple;
+        thinkingMax = red;
+        bashMode = green;
+      };
+      export = {
+        pageBg = bg;
+        cardBg = bg1;
+        infoBg = tint 30 yellow;
+      };
+    }
+    // {
+      "$schema" = "https://pi.dev/schemas/theme.schema.json";
+      name = "nixos";
+      appearance = "dark";
     };
-    export = {
-      pageBg = bg;
-      cardBg = bg1;
-      infoBg = tint 30 yellow;
-    };
-  }
-  // {
-    "$schema" = "https://pi.dev/schemas/theme.schema.json";
-    name = "nixos";
-    appearance = "dark";
-  };
 
   # Only this agent can reach the calendar, so the main session's window
   # stays free of the tool schemas and the events they return.
@@ -175,14 +180,16 @@ let
   # pr-followup stays out: `gh pr review` posts to a team's repo. coach and
   # boxd load 14.5k and 5.5k tokens, too much of a 32k context window.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
-    removeAttrs (import ../claude-code/skills {
-      inherit pkgs;
-      boxdUser = config.apps.boxd.user;
-    }) [
-      "pr-followup"
-      "coach"
-      "boxd"
-    ]
+    removeAttrs
+      (import ../claude-code/skills {
+        inherit pkgs;
+        boxdUser = config.apps.boxd.user;
+      })
+      [
+        "pr-followup"
+        "coach"
+        "boxd"
+      ]
   );
 
   # Each session starts a unit that wants llama-server and lives until pi
@@ -275,7 +282,8 @@ in
       in
       builtins.toJSON (automode // { permissions = lib.mapAttrs (_: withBare) automode.permissions; });
     home.file.".pi/agent/themes/nixos.json".source =
-      (pkgs.formats.json { }).generate "pi-theme.json" piTheme;
+      (pkgs.formats.json { }).generate "pi-theme.json"
+        piTheme;
     # pi-startup-header draws the header instead.
     home.file.".pi/agent/open-tui.json".text = builtins.toJSON { header = false; };
 
