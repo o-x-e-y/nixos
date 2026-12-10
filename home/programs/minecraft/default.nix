@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}:
 let
   generateServersDat = pkgs.writeScript "generate-servers-dat" ''
     #!${pkgs.python3}/bin/python3
@@ -16,8 +21,8 @@ let
         return tag_string('ip', s['ip']) + tag_string('name', s['name']) + tag_byte('acceptTextures', 0) + b'\x00'
 
     servers = [
-        {'ip': open('/run/secrets/grahp-city').read().strip(), 'name': 'Graph AKL City'},
-        {'ip': open('/run/secrets/grahp-survival').read().strip(), 'name': 'Grahp AKL Survival'},
+        {'ip': open('${osConfig.sops.secrets.grahp-city.path}').read().strip(), 'name': 'Graph AKL City'},
+        {'ip': open('${osConfig.sops.secrets.grahp-survival.path}').read().strip(), 'name': 'Grahp AKL Survival'},
     ]
 
     payload = b'''.join(compound(s) for s in servers)

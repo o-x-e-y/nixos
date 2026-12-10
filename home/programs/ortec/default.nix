@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   ...
 }:
 let
@@ -22,8 +23,8 @@ in
     programs.ortec = {
       enable = true;
       company = "PATHP";
-      userFile = "/run/secrets/ortec-email";
-      passwordFile = "/run/secrets/ortec-password";
+      userFile = osConfig.sops.secrets.ortec-email.path;
+      passwordFile = osConfig.sops.secrets.ortec-password.path;
     };
   };
 }

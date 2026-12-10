@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -16,7 +17,7 @@ let
   # A repo's direnv can set GH_TOKEN_FILE to another sops secret (e.g. an
   # org-scoped PAT); it names a file rather than holding the token, so the token
   # itself never sits in the shell environment.
-  tokenFile = "/run/secrets/github_token";
+  tokenFile = osConfig.sops.secrets.github_token.path;
 
   gh = pkgs.symlinkJoin {
     name = "gh";

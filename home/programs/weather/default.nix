@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   ...
 }:
 let
@@ -22,8 +23,8 @@ in
   config = lib.mkIf cfg.enable {
     programs.weather = {
       enable = true;
-      homeFile = "/run/secrets/home-weather";
-      placesFile = "/run/secrets/weather-places";
+      homeFile = osConfig.sops.secrets.home-weather.path;
+      placesFile = osConfig.sops.secrets.weather-places.path;
     };
   };
 }
