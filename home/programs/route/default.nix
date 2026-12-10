@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   ...
 }:
 let
@@ -16,13 +17,14 @@ in
   };
 
   # Options from the route-cli flake's module, kept out of ../claude-code. The
-  # binary is wrapped with these, so the key never enters the store. The
+  # binary is wrapped with these, so the key and places never enter the store. The
   # Cloud project is on the free trial, which can't set a daily quota; the
   # limit stands in for it.
   config = lib.mkIf cfg.enable {
     programs.route = {
       enable = true;
       keyFile = "/run/secrets/routes-api-key";
+      placesFile = osConfig.sops.templates."route-places".path;
       limit = {
         requests = 600;
         days = 7;
