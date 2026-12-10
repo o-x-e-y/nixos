@@ -2,7 +2,7 @@
 # passed to curl via a stdin config so it never appears in argv or output.
 
 ATHLETE="i563199"
-KEYFILE="${INTERVALS_ICU_KEYFILE:-/run/secrets/intervals_icu_key}"
+KEYFILE="${INTERVALS_ICU_KEYFILE:-@keyFile@}"
 BASE="https://intervals.icu/api/v1"
 
 usage() {

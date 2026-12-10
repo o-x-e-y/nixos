@@ -23,7 +23,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.route = {
       enable = true;
-      keyFile = "/run/secrets/routes-api-key";
+      keyFile = osConfig.sops.secrets.routes-api-key.path;
       placesFile = osConfig.sops.templates."route-places".path;
       limit = {
         requests = 600;
