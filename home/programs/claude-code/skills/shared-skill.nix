@@ -4,9 +4,6 @@
 # names the request in prose and asks for the date to be run. The frontmatter
 # keys differ too, and dsh wants an H1.
 #
-# @HOME_TOWN@ and @HOME_STOP@ come from sops at load time, so the repo never
-# holds them; Claude Code needs `Bash(cat /run/secrets/home-*)` for those.
-#
 # A body without @TASK_INPUT@ comes through unchanged: Claude Code appends the
 # arguments itself when the command never mentions them. A body with @TODAY@
 # needs `Bash(date:*)` in allowedTools for Claude Code to expand it.
@@ -54,8 +51,6 @@ in
       ""
       (render {
         "@TODAY@" = ''Today: !`date +"%A %-d %B %Y (%Y-%m-%d)"`'';
-        "@HOME_TOWN@" = "!`cat /run/secrets/home-town`";
-        "@HOME_STOP@" = "!`cat /run/secrets/home-stop`";
         "@TASK_INPUT@" = ''
           **The request:**
 
@@ -80,8 +75,6 @@ in
       ${render {
         "@TODAY@" =
           ''Run `date +"%A %-d %B %Y (%Y-%m-%d)"` first; everything below that says "today" reads against what it prints.'';
-        "@HOME_TOWN@" = "the town in `/run/secrets/home-town`";
-        "@HOME_STOP@" = "the coordinates in `/run/secrets/home-stop`";
         "@TASK_INPUT@" =
           "Take the request as written: the text that came with the invocation, or the question this was loaded for.";
       } dshTokens}

@@ -66,6 +66,15 @@ in
       mode = "0600";
     };
 
+    # the names `route --from` and `--to` accept
+    templates."route-places" = {
+      content = ''
+        home-stop: ${config.sops.placeholder.home-stop}
+      '';
+      owner = user;
+      mode = "0600";
+    };
+
     templates."git-credentials-fhict" = {
       content = ''
         username=oxey
