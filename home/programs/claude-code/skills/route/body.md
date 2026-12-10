@@ -45,9 +45,10 @@ has `left_out` or an `error`, say a faster option may have been missed.
 
 ## Places
 
-**Home** is @HOME_TOWN@. The user bikes to a bus stop there and takes the
-direct bus to and from Eindhoven Centraal. Plan trips from or to home from or
-to that stop's coordinates: @HOME_STOP@
+**Home.** The user bikes to a bus stop near home and takes the direct bus
+to and from Eindhoven Centraal. For a trip from or to home, plan from or to
+that stop by its name, `home-stop`: `route --from home-stop ...`. `route
+--help` lists the names it knows.
 
 The bike ride isn't in the output, and its length isn't known. Write "bike to
 the bus stop" before the bus, or "bike home" after it, without a time.
