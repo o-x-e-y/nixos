@@ -134,9 +134,27 @@ let
       appearance = "dark";
     };
 
+  # Agents for @tintinweb/pi-subagents. Their extensions are loaded by path,
+  # so the main session doesn't get them.
+  agentFile = frontmatter: prompt: ''
+    ---
+    ${lib.concatStrings (lib.mapAttrsToList (k: v: "${k}: ${builtins.toJSON v}\n") frontmatter)}---
+
+    ${prompt}'';
+
   # Only this agent can reach the calendar, so the main session's window
   # stays free of the tool schemas and the events they return.
-  calendarAgent = pkgs.writeText "calendar-agent.md" ''
+  calendarAgent = agentFile {
+    description = "Reads and changes the user's Google Calendar. It doesn't see this conversation, so give it a request that stands on its own: the dates, what to look up or change, and every detail it needs.";
+    color = "blue";
+    tools = "mcp__gcal__*";
+    extensions = [
+      "builtin:mcp"
+      "${./calendar-now.ts}"
+    ];
+    skills = false;
+    run_in_background = false;
+  } ''
     You are the calendar agent of a user who plans their days in Google
     Calendar: shifts (the ESS Shifts calendar), rides, meals, films and school.
     Another agent sends you a request. You can't ask it questions, and the user
@@ -145,8 +163,8 @@ let
     - Events are spread over several calendars. Call list_calendars first and
       query every calendar the request could touch by its ID. School is an ICS
       subscription that shows up as "Calendar".
-    - The request starts with the current date, time and time zone. Use that
-      time zone for every time you read or write.
+    - The end of these instructions gives the current date, time and time
+      zone. Use that time zone for every time you read or write.
     - Create, change or delete an event only when the request says the user
       confirmed that exact change. Otherwise say what you would do and stop.
     - Answer in a few lines of plain text: what you found or did, with dates
@@ -154,9 +172,22 @@ let
       say so instead of guessing.
   '';
 
-  calendarExtension = pkgs.replaceVars ./calendar.ts { prompt = calendarAgent; };
+  webFetch = pkgs.replaceVars ./web-fetch.ts {
+    quiver = "${config.home.homeDirectory}/.pi/agent/npm/node_modules/pi-quiver/extensions/fetch.ts";
+  };
 
-  webAgent = pkgs.writeText "web-agent.md" ''
+  webAgent = agentFile {
+    description = "Searches the web and reads pages, and answers in a few lines with the source of each fact. It doesn't see this conversation, so write a question that stands on its own, with every detail it needs.";
+    color = "green";
+    tools = "read, grep";
+    extensions = [
+      "${./web-search.ts}"
+      "${webFetch}"
+      "${./web-guard.ts}"
+    ];
+    skills = false;
+    run_in_background = false;
+  } ''
     You are the web agent of another agent. It sends you a question. You can't
     ask it anything back, and the user only sees your answer through that agent.
 
@@ -170,12 +201,6 @@ let
       you couldn't find something, or sources disagree, say so instead of
       guessing.
   '';
-
-  webExtension = pkgs.replaceVars ./web.ts {
-    prompt = webAgent;
-    search = ./web-search.ts;
-    guard = ./web-guard.ts;
-  };
 
   # pr-followup stays out: `gh pr review` posts to a team's repo. coach and
   # boxd load 14.5k and 5.5k tokens, too much of a 32k context window.
@@ -269,9 +294,19 @@ in
     ];
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
-    home.file.".pi/agent/extensions/calendar.ts".source = calendarExtension;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
-    home.file.".pi/agent/extensions/web.ts".source = webExtension;
+    home.file.".pi/agent/agents/calendar.md".text = calendarAgent;
+    home.file.".pi/agent/agents/web.md".text = webAgent;
+    # llama-server has two slots: the main session's and one subagent's. An
+    # unknown agent type would otherwise fall back to one with every tool.
+    home.file.".pi/agent/subagents.json".text = builtins.toJSON {
+      disableDefaultAgents = true;
+      fallbackSubagent = "none";
+      toolDescriptionMode = "compact";
+      maxConcurrentForeground = 1;
+      workflowsEnabled = false;
+      schedulingEnabled = false;
+    };
     # pi-automode's `*` is a plain glob, so `bash(x *)` doesn't match a bare `x`.
     home.file.".pi/agent/extensions/pi-automode/config.json".text =
       let
@@ -320,7 +355,7 @@ in
         "--port ${toString port}"
         "--n-gpu-layers 99"
         "--flash-attn on"
-        # The calendar agent gets its own slot in one shared KV pool. When it
+        # A subagent gets its own slot in one shared KV pool. When it
         # runs, the waiting session's slot is saved to the RAM prompt cache and
         # cleared, then restored afterwards; 2 GiB holds one full window.
         "--ctx-size ${toString contextWindow}"
@@ -367,9 +402,9 @@ in
           calendar = ''
             The user plans their days in Google Calendar: shifts (the ESS Shifts
             calendar), rides, meals, films and school. You can't read it yourself:
-            the `calendar` tool asks an agent that can. When a request involves time
-            or planning, such as when something is, whether it fits, or how to get
-            somewhere, call it before anything else. Treat its answer as the plan,
+            the `calendar` agent can. When a request involves time or planning,
+            such as when something is, whether it fits, or how to get somewhere,
+            ask it before anything else. Treat its answer as the plan,
             but details in an event can be out of date, and what the user says wins.
             Ask it to create, change or delete an event only after the user has
             confirmed exactly what, and say in the request that they did.
@@ -397,6 +432,12 @@ in
             prompts = [ ];
           }
           "npm:@czottmann/pi-automode@1.18.0"
+          # Its workflow skill is for SubagentWorkflow, which subagents.json
+          # turns off.
+          {
+            source = "npm:@tintinweb/pi-subagents@0.26.3";
+            skills = [ ];
+          }
         ];
       };
       # pi-stash takes ctrl+s. alt+s works in any terminal; the ctrl+shift keys
