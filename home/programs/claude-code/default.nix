@@ -97,17 +97,24 @@ in
 
         model = "haiku";
         effortLevel = "xhigh";
+        autoCompactWindow = 400000;
 
         modelSettings = {
           "claude-fable-5-2".effortLevel = "medium";
           "claude-opus-5".effortLevel = "xhigh";
           "claude-opus-5-5".effortLevel = "high";
-          "claude-sonnet-5-5".effortLevel = "high";
-          "claude-haiku-5-5".effortLevel = "high";
+          "claude-sonnet-5-5" = {
+            effortLevel = "high";
+            autoCompactWindow = 250000;
+          };
+          "claude-haiku-5-5" = {
+            effortLevel = "high";
+            autoCompactWindow = 150000;
+          };
         };
 
         tui = "fullscreen";
-        remoteControlAtStartup = false;
+        remoteControlAtStartup = true;
         env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
         cleanupPeriodDays = 180;
         autoContinueAtUsageLimit = true;
