@@ -264,7 +264,7 @@ in
       enable = true;
       autoStart = false;
       extraArguments = [ "--no-open" ];
-      environmentFile = "/run/secrets/rendered/dsh-env";
+      environmentFile = osConfig.sops.templates."dsh-env".path;
     };
 
     # dsh has no file-based credential path (`!!js` has no `require`, the MCP
@@ -275,10 +275,10 @@ in
       dsh() {
         local pair var file
         for pair in \
-          "DEEPSEEK_API_KEY=/run/secrets/deepseek-api-key" \
-          "DASHSCOPE_API_KEY=/run/secrets/dashscope-api-key" \
-          "CRONOMETER_USERNAME=/run/secrets/cronometer-email" \
-          "CRONOMETER_PASSWORD=/run/secrets/cronometer-password" \
+          "DEEPSEEK_API_KEY=${osConfig.sops.secrets.deepseek-api-key.path}" \
+          "DASHSCOPE_API_KEY=${osConfig.sops.secrets.dashscope-api-key.path}" \
+          "CRONOMETER_USERNAME=${osConfig.sops.secrets.cronometer-email.path}" \
+          "CRONOMETER_PASSWORD=${osConfig.sops.secrets.cronometer-password.path}" \
           "ANTHROPIC_API_KEY=/run/secrets/anthropic-api-key"
         do
           var=''${pair%%=*}

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   ...
 }:
 let
@@ -24,7 +25,7 @@ in
     programs.canvas = {
       enable = true;
       url = "https://fontysict.instructure.com";
-      apiKeyFile = "/run/secrets/canvas-api-key";
+      apiKeyFile = osConfig.sops.secrets.canvas-api-key.path;
       editor = "codium --wait";
       courses = {
         personal = {

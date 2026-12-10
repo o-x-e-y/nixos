@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -324,7 +325,7 @@ in
         exposure = "direct";
         oauth = {
           clientId = "59030903070-gefdp91nep12nufq7o91lejqdiksa3vp.apps.googleusercontent.com";
-          clientSecret = "!cat /run/secrets/gcal-pi-secret";
+          clientSecret = "!cat ${osConfig.sops.secrets.gcal-pi-secret.path}";
           callbackPort = 8765;
           scope = lib.concatMapStringsSep " " (s: "https://www.googleapis.com/auth/calendar.${s}") [
             "calendarlist.readonly"
