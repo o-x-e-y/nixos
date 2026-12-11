@@ -55,12 +55,13 @@ in
         "Bash(gh label list:*)"
         "Bash(gh search:*)"
         "Bash(gh auth status:*)"
+        "Bash(gh api:*)"
       ];
 
       # Everything here is visible to other people on the repo, so it is gated
-      # rather than allowed. `gh api` sits
-      # here too: it can reach any endpoint the token can, reads and writes
-      # alike, so a prefix rule cannot tell the two apart.
+      # rather than allowed. `gh api` is a GET unless it is given a method,
+      # fields (which turn it into a POST) or a body, so those forms ask. The
+      # leading space keeps a path such as agent-forge from matching -f.
       ask = [
         "Bash(gh issue create:*)"
         "Bash(gh issue close:*)"
@@ -73,7 +74,13 @@ in
         "Bash(gh pr review:*)"
         "Bash(gh pr close:*)"
         "Bash(gh pr merge:*)"
-        "Bash(gh api:*)"
+        "Bash(gh api* -X*)"
+        "Bash(gh api* --method*)"
+        "Bash(gh api* -f*)"
+        "Bash(gh api* -F*)"
+        "Bash(gh api* --field*)"
+        "Bash(gh api* --raw-field*)"
+        "Bash(gh api* --input*)"
       ];
 
       # The token should not carry the scopes for these in the first place;
