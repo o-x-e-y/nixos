@@ -14,6 +14,7 @@
     ./lid.nix
     ./locale.nix
     ./nix-settings.nix
+    ./px13.nix
     ./secrets.nix
     ./../../modules
   ];
