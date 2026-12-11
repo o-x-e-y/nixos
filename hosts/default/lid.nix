@@ -23,7 +23,13 @@
     script = ''
       sleep 5
       grep -q closed /proc/acpi/button/lid/*/state || exit 0
-      [ "$(cat /sys/class/power_supply/AC/online)" = 0 ] || exit 0
+      # The charger's name comes from the firmware: AC here, ACAD or ADP1 on
+      # other laptops.
+      for supply in /sys/class/power_supply/*; do
+        if [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$supply/online")" = 1 ]; then
+          exit 0
+        fi
+      done
       docked=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
         org.freedesktop.login1.Manager Docked)
       [ "$docked" = "b false" ] || exit 0
