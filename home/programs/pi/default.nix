@@ -353,6 +353,7 @@ in
         # cleared, then restored afterwards; 2 GiB holds one full window.
         "--ctx-size ${toString contextWindow}"
         "--parallel 2"
+        "--sleep-idle-seconds 600"
         "--kv-unified"
         "--cache-ram 2048"
         "--temp 1.0"
