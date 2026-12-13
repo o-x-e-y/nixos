@@ -5,7 +5,8 @@ tools to pull recent data when the @PROMPT@ asks for it.
 
 ## Where to look
 
-**The current block lives in `~/Documents/winter-training`.** That folder holds
+**The current block is `~/Workouts/current`**, a link to its folder in
+`~/Workouts/blocks/`. That folder holds
 everything about what the rider is doing *now*: the goal, the phases and their dates,
 the FTP in force, the zones, targets and loads, the strength program, any open
 experiment, and the placed weeks. This skill holds what outlasts a block: where things
@@ -19,14 +20,18 @@ are, the tools and how to use them, the rider, the kit, the methods and the rule
   Every change is written in with an inline *Changed <date>: … because …*. It is long,
   so grep for the heading rather than reading it whole.
 - `workouts/workouts.json`, `review/` and `nutrition/`: see *Where everything lives*.
-- **Past blocks are archived as folders.** The summer 2026 block is in
-  `~/Documents/summer-training` (its plan, session log and frozen FTP 275), and
-  version 1 of the 2026–27 winter is in `~/Documents/winter-training-2026-old`. Read
-  them for the rows the rules stand on, never to plan from. Nothing in a later block
-  rescales them.
-- **When a block ends**, its folder is archived and the next block gets its own folder
-  and `PLAN.md`. The path at the top of this section is then the only line here that
-  changes.
+- **The code is in `~/Workouts/tools/`**, one copy for every block, and reads the
+  block `current` points at (`TRAINING_BLOCK=blocks/<name>` points it at another).
+  Run it from `~/Workouts`: `python tools/garmin/push.py`. Below, a script path such as
+  `garmin/push.py` is under `tools/`; a data path such as `review/log.json` is in the
+  block. Old blocks may not run under newer code; their stored outputs are the record.
+- **Past blocks are the other folders in `~/Workouts/blocks/`**: `2026-spring`,
+  `2026-summer` (its plan, session log and frozen FTP 275) and `2026-winter-v1`
+  (version 1 of the 2026–27 winter). Read them for the rows the rules stand on, never
+  to plan from. Nothing in a later block rescales them.
+- **When a block ends**, the next block gets its own folder in `blocks/` with its
+  `PLAN.md`, its FTP bands carried over and its own Garmin prefix, and `current` is
+  pointed at it (`~/Workouts/README.md`). Nothing in this skill changes.
 - **This skill changes only for a lasting insight**: a trend in the rider's training
   that will probably matter to future plans too, such as a rule that earned or lost its
   evidence, a finding about how he responds, new kit, or a method. A changed session, a
@@ -223,10 +228,8 @@ this skill ── what outlasts the block: the rules, the rider, the kit, the me
   under *Where to look*. The rules are not in it; they are
   in this skill. It carries **no day cells**: a placed week lives in the
   calendar and `workouts.json` only. The old typst plan, with the day tables of weeks
-  1–3, is in `archive/`. Nothing renders or compiles anymore. `ftp_bands.py`,
-  `nutrition/fuel.py`, `review/sessions.py` and most of `garmin/` and `icu/` are
-  symlinks into the summer repo — shared code, one implementation — so a change there
-  must keep the summer block working.
+  1–3, is in `archive/`. Nothing renders or compiles anymore. The code in `tools/`
+  is shared by every block, and its tests run on the summer block's data.
 - `workouts/workouts.json` — `ftp` (date-banded, see below), `power_bounds`, the
   structured `workouts`, the one-line `notes` for easy and recovery days, the `gym`
   lifts, and the `work` roster, all keyed by ISO date. **Edit sessions here, never
@@ -246,7 +249,7 @@ this skill ── what outlasts the block: the rules, the rider, the kit, the me
 - **Google Calendar is the live schedule** *(new, 7 Nov 2026)*. The rider schedules
   from the calendar, so shifts, swaps and moved sessions show up there first. Two
   calendars: **ESS Shifts**
-  (`<gcal-id>`, read-only, times in
+  (its id is in `/run/secrets/gcal-id`; read-only, times in
   UTC), which is the roster with swaps included, and the **primary** calendar, which holds
   the rides, lifts, fuel targets, Fontys, films and the "Working with …" shift summaries
   in local time. **Never take a shift time or a session's day from workouts.json
@@ -262,7 +265,9 @@ this skill ── what outlasts the block: the rules, the rider, the kit, the me
 
 @NO_PULL_PARA@
 
-## intervals.icu — athlete <intervals-icu-athlete-id>, synced from Garmin
+## intervals.icu — synced from Garmin
+
+The athlete id is in `/run/secrets/intervals-icu-athlete-id`; the CLI reads it itself.
 
 `intervals-icu activities <days>` is the entry point. In its JSON: `np_w` =
 normalized power, `intensity` = IF × 100, `load` = training load (TSS), `h` =
@@ -557,10 +562,10 @@ The calendar is edited by hand, and everything else has to follow it. After a ch
 
 | Changed | Do |
 |---|---|
-| a session placed or moved | the calendar event · `workouts.json` · `GARMIN_WO_PREFIX=WTP garmin/push.py --push` · `icu/push.py --push` (neither deletes the old date; see the READMEs) |
+| a session placed or moved | the calendar event · `workouts.json` · `python tools/garmin/push.py --push` · `python tools/icu/push.py --push` (neither deletes the old date; see the READMEs) |
 | a shift added or swapped | `work` in `workouts.json` |
-| either of the above | `python nutrition/fuel.py`, then update the 🍽 event of every day whose target moved |
-| a ride was completed | `python review/sessions.py`, and the verdict in `review/log.json` |
+| either of the above | `python tools/nutrition/fuel.py`, then update the 🍽 event of every day whose target moved |
+| a ride was completed | `python tools/review/sessions.py`, and the verdict in `review/log.json` |
 | a target or phase, once the rider agrees | `PLAN.md`, with an inline *Changed <date>: … because …* |
 | a run placed | the calendar event · an `UNSTRUCTURED` line in `fuel.py` (see *Runs*) |
 | a lasting insight — a trend that will probably matter to future plans too — once he agrees | this skill (`~/nixos/home/programs/claude-code/skills/coach/body.md`, then rebuild), with a dated note. **Never** for a change to the current block (see *Where to look*) |
@@ -577,10 +582,10 @@ scalar bump would therefore not update the past; it would silently restate it. B
 files take a list of `{"from": "<ISO date>", "ftp": <W>}` **bands** instead (a bare
 number still works and means "this FTP for all dates"). Each block's
 `workouts.json` opens on the band carried from the last test (the 2026–27 winter:
-**`{"from": "2026-09-02", "ftp": 293}`**); the summer repo's 275 runs to 2026-09-01 and
+**`{"from": "2026-09-02", "ftp": 293}`**); the summer block's 275 runs to 2026-09-01 and
 **must not be edited**. **Add a band after a test, and only if it moves the number.
 Never change one that has dates behind it.** Implementation and tests live in
-`ftp_bands.py`, symlinked from the summer repo.
+`tools/ftp_bands.py`.
 
 # The rules
 

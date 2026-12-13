@@ -25,6 +25,9 @@ in
           "cronometer-email"
           "cronometer-password"
           "intervals_icu_key"
+          # ids the coach skill and intervals-icu read at run time, kept out of this repo
+          "intervals-icu-athlete-id"
+          "gcal-id"
           "garmin-connect-email"
           "garmin-connect-password"
           "justwatch-email"
