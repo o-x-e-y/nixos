@@ -289,6 +289,7 @@ in
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
+    home.file.".pi/agent/extensions/cd.ts".source = ./cd.ts;
     home.file.".pi/agent/agents/calendar.md".text = calendarAgent;
     home.file.".pi/agent/agents/web.md".text = webAgent;
     # llama-server has two slots: the main session's and one subagent's. An
