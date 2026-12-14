@@ -58,27 +58,22 @@ in
       };
       defaultProfile = username;
 
+      extraConfig = {
+        "".MenuBar = "Disabled";
+        KonsoleWindow = {
+          AllowMenuAccelerators = true;
+          RemoveWindowTitleBarAndFrame = true;
+        };
+        SearchSettings.SearchRegExpression = true;
+      };
+
       profiles."${username}" = {
         colorScheme = "vim-dark-hard";
         font = {
           name = theme.font.family;
           size = theme.font.size.terminal;
         };
-        extraConfig = {
-          MainWindow = {
-            MenuBar = "Disabled";
-          };
-          KonsoleWindow = {
-            AllowMenuAccelerators = true;
-            RemoveWindowTitleBarAndFrame = true;
-          };
-          SearchSettings = {
-            SearchRegExpression = true;
-          };
-          Scrolling = {
-            HistorySize = 5000;
-          };
-        };
+        extraConfig.Scrolling.HistorySize = 5000;
       };
     };
   };

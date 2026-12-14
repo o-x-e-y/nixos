@@ -33,5 +33,8 @@
       "8ec07c"
       "ebdbb2"
     ];
+    # Not among the 16 ANSI colours. The dark purple is Gruvbox's faded purple.
+    orange = "fe8019";
+    darkPurple = "8f3f71";
   };
 }
