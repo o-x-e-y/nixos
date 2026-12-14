@@ -2,6 +2,12 @@
   programs.okular = {
     enable = true;
 
+    general = {
+      mouseMode = "TextSelect";
+      showSidebar = false;
+      lockSidebar = true;
+    };
+
     accessibility.changeColors = {
       enable = true;
       mode = "Paper";
@@ -9,8 +15,11 @@
     };
   };
 
-  programs.plasma.configFile."okularpartrc"."Zoom" = {
-    "ZoomMode" = 4;
-    "CustomZoomFactor" = 66;
+  programs.plasma.configFile."okularpartrc" = {
+    "Zoom" = {
+      "ZoomMode" = 4;
+      "CustomZoomFactor" = 66;
+    };
+    "Main View"."ShowLeftPanel" = false;
   };
 }
