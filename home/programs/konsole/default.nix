@@ -49,6 +49,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    xdg.dataFile."kxmlgui5/konsole/sessionui.rc".source = ./sessionui.rc;
+
     programs.konsole = {
       enable = true;
       customColorSchemes = {
