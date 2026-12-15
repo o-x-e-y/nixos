@@ -1,7 +1,7 @@
 # The API key is read from the sops-decrypted secret at request time and is
 # passed to curl via a stdin config so it never appears in argv or output.
 
-ATHLETE="<intervals-icu-athlete-id>"
+ATHLETE="$(cat "${INTERVALS_ICU_ATHLETE_FILE:-@athleteFile@}")"
 KEYFILE="${INTERVALS_ICU_KEYFILE:-@keyFile@}"
 BASE="https://intervals.icu/api/v1"
 
