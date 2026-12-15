@@ -144,42 +144,48 @@
             home-manager.nixosModules.home-manager
           ];
         };
+
+      mkLaptop =
+        host:
+        mkHost [
+          host
+          ./hosts/default/configuration.nix
+          ./hosts/default/wheelwizard-override.nix
+
+          {
+            wheelwizardOverride = {
+              enable = true;
+              version = "2.6.2";
+              hash = "sha256-FAPl0ZcFYgk4VR6EUROQlc6ZcJNCH+K4xYPzvhI3k2E=";
+
+              dolphin = {
+                version = "2609a";
+                hash = "sha256-0yQVW7Q3EKqfGihVA9I8Ucs0Hn/QVGVXuZ8ePbCZ5TQ=";
+              };
+
+              wiicompiled = {
+                version = "0.2.34";
+                hash = "sha256-fOrUVcom55bQ8xK/TGvYA3w9a2Ob/uf48GMuI52Hcmg=";
+              };
+            };
+
+            nixpkgs.overlays = [
+              zed-extensions.overlays.default
+              oxeylyzer.overlays.default
+            ];
+
+            home-manager.sharedModules = [
+              plasma-manager.homeModules.plasma-manager
+              zed-extensions.homeManagerModules.default
+            ];
+          }
+
+          nix-flatpak.nixosModules.nix-flatpak
+        ];
     in
     {
-      nixosConfigurations.nixos = mkHost [
-        ./hosts/default/configuration.nix
-        ./hosts/default/wheelwizard-override.nix
-
-        {
-          wheelwizardOverride = {
-            enable = true;
-            version = "2.6.2";
-            hash = "sha256-FAPl0ZcFYgk4VR6EUROQlc6ZcJNCH+K4xYPzvhI3k2E=";
-
-            dolphin = {
-              version = "2609a";
-              hash = "sha256-0yQVW7Q3EKqfGihVA9I8Ucs0Hn/QVGVXuZ8ePbCZ5TQ=";
-            };
-
-            wiicompiled = {
-              version = "0.2.34";
-              hash = "sha256-fOrUVcom55bQ8xK/TGvYA3w9a2Ob/uf48GMuI52Hcmg=";
-            };
-          };
-
-          nixpkgs.overlays = [
-            zed-extensions.overlays.default
-            oxeylyzer.overlays.default
-          ];
-
-          home-manager.sharedModules = [
-            plasma-manager.homeModules.plasma-manager
-            zed-extensions.homeManagerModules.default
-          ];
-        }
-
-        nix-flatpak.nixosModules.nix-flatpak
-      ];
+      nixosConfigurations.px13 = mkLaptop ./hosts/px13;
+      nixosConfigurations.t14 = mkLaptop ./hosts/t14;
 
       nixosConfigurations.vps = mkHost [
         ./hosts/vps

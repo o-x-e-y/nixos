@@ -1,12 +1,13 @@
 {
   config,
+  osConfig,
   lib,
   pkgs,
   ...
 }:
 let
   cfg = config.apps.vscodium;
-  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
+  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.${osConfig.networking.hostName}'';
   theme = import ../../theme.nix;
   font-size = theme.font.size.editor;
 in

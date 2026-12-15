@@ -6,7 +6,6 @@
 }:
 {
   imports = [
-    ./hardware-configuration.nix
     ./desktop.nix
     ./flatpak.nix
     ./fonts.nix
@@ -14,7 +13,6 @@
     ./lid.nix
     ./locale.nix
     ./nix-settings.nix
-    ./px13.nix
     ./secrets.nix
     ./../../modules
   ];
@@ -29,7 +27,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos";
   networking.networkmanager.enable = true;
 
   home-manager = {
