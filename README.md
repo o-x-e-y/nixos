@@ -4,7 +4,7 @@ My NixOS config, currently configures some kde settings, zed extensions, and kan
 To apply, simply run
 
 ```sh
-nixos-rebuild switch --flake .#nixos
+nixos-rebuild switch --flake .#px13   # or .#t14
 ```
 
 

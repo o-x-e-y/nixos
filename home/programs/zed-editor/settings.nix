@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   pkgs,
   lib,
   ...
@@ -7,7 +8,7 @@
 let
   cfg = config.apps.zed-editor;
   theme = import ../../theme.nix;
-  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.nixos'';
+  host = ''(builtins.getFlake "${config.home.homeDirectory}/nixos").nixosConfigurations.${osConfig.networking.hostName}'';
 in
 {
   config = lib.mkIf (cfg.enable && cfg.useSettings) {

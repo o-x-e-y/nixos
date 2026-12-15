@@ -183,7 +183,7 @@ skipped by the runtime, and Wii Remotes with an extension never reach this layer
   is an upstream inconsistency in their internal version constant, not a
   mispinned package.
 - **Nothing is on `$PATH` until you rebuild** — `rebuild`, or `sudo nixos-rebuild
-  switch --flake .#nixos`.
+  switch --flake .#px13`.
 - **WheelWizard's settings live in `~/.config/CT-MKWII/`**, not
   `~/.config/WheelWizard` — `CT-MKWII` is the project's former name and the
   folder was never renamed. `config.json`, `RR.json`, `logs/` and `Mods/` are
