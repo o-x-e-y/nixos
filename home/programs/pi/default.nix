@@ -8,8 +8,8 @@
 let
   cfg = config.apps.pi;
 
-  # nixpkgs' llama-cpp (1.1.0, build 12774) predates MiniCPM5 support, which
-  # landed in b12847. Drop this override once nixpkgs catches up.
+  # Pinned past Qwen4 support (ggml-org/llama.cpp#33626, merged 2026-12-03),
+  # which nixpkgs' build 12977 may or may not include.
   llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
     version = "b13056";
     src = pkgs.fetchFromGitHub {
@@ -22,7 +22,36 @@ let
     cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
   });
 
-  model = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
+  models = {
+    minicpm5 = {
+      name = "MiniCPM5 15B-A2.5B";
+      file = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
+      flags = [
+        "--temp 1.0"
+        "--top-p 0.95"
+        "--min-p 0"
+      ];
+    };
+    qwen4 = {
+      name = "Qwen4 35B-A3B";
+      # llama.cpp loads the second part of a split GGUF by itself.
+      file = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      flags = [
+        # The per-layer token embeddings (the "engram") stay in RAM and are
+        # read as needed, so they don't take up the GPU's share.
+        "--load-mode mmap"
+        "--lazy-mode on"
+        "-ot per_layer_token_embd=CPU"
+        "--spec-type draft-mtp"
+        "--spec-draft-n-max 2"
+        "--temp 1.0"
+        "--top-p 0.95"
+        "--top-k 20"
+        "--min-p 0"
+      ];
+    };
+  };
+  local = models.${cfg.localModel};
   port = 9318;
   contextWindow = 65536;
 
@@ -266,15 +295,20 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable pi, a minimal coding harness, with a local MiniCPM5 llama-server";
+      description = "Enable pi, a minimal coding harness, with a local llama-server";
+    };
+    localModel = lib.mkOption {
+      type = lib.types.enum (builtins.attrNames models);
+      default = "minicpm5";
+      description = "The model llama-server runs. Qwen4 needs over 25 GB of GPU memory, more than the T14 has.";
     };
     model = lib.mkOption {
       type = lib.types.attrs;
       readOnly = true;
       default = {
         baseUrl = "http://127.0.0.1:${toString port}/v1";
-        id = "minicpm5";
-        name = "MiniCPM5 15B-A2.5B";
+        id = cfg.localModel;
+        inherit (local) name;
         inherit contextWindow;
       };
       description = "The local model's OpenAI-compatible endpoint, for other programs";
@@ -338,32 +372,33 @@ in
     };
 
     systemd.user.services.llama-server = {
-      Unit.Description = "llama.cpp server for MiniCPM5";
+      Unit.Description = "llama.cpp server for ${local.name}";
       Install.WantedBy = [ "default.target" ];
       Service.Restart = "on-failure";
-      Service.ExecStart = lib.concatStringsSep " " [
-        (lib.getExe' llama-cpp "llama-server")
-        "--model ${lib.escapeShellArg model}"
-        "--alias ${cfg.model.id}"
-        "--host 127.0.0.1"
-        "--port ${toString port}"
-        "--n-gpu-layers 99"
-        "--flash-attn on"
-        # A subagent gets its own slot in one shared KV pool. When it
-        # runs, the waiting session's slot is saved to the RAM prompt cache and
-        # cleared, then restored afterwards; 2 GiB holds one full window.
-        "--ctx-size ${toString contextWindow}"
-        "--parallel 2"
-        "--sleep-idle-seconds 600"
-        "--kv-unified"
-        "--cache-ram 2048"
-        "--temp 1.0"
-        "--top-p 0.95"
-        "--min-p 0"
-      ];
+      Service.ExecStart = lib.concatStringsSep " " (
+        [
+          (lib.getExe' llama-cpp "llama-server")
+          "--model ${lib.escapeShellArg local.file}"
+          "--alias ${cfg.model.id}"
+          "--host 127.0.0.1"
+          "--port ${toString port}"
+          "--n-gpu-layers 99"
+          "--flash-attn on"
+          # A subagent gets its own slot in one shared KV pool. When it
+          # runs, the waiting session's slot is saved to the RAM prompt cache and
+          # cleared, then restored afterwards; 2 GiB holds one full window.
+          "--ctx-size ${toString contextWindow}"
+          "--parallel 2"
+          "--sleep-idle-seconds 600"
+          "--kv-unified"
+          "--cache-ram 2048"
+        ]
+        ++ local.flags
+      );
       # Units ordered after this one wait until the model has loaded.
       Service.ExecStartPost = pkgs.writeShellScript "llama-server-ready" ''
         until ${lib.getExe pkgs.curl} -sf http://127.0.0.1:${toString port}/health >/dev/null; do
+          kill -0 "$MAINPID" 2>/dev/null || exit 1
           sleep 0.5
         done
       '';
