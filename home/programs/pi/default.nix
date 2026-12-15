@@ -289,6 +289,7 @@ in
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
+    home.file.".pi/agent/extensions/cd.ts".source = ./cd.ts;
     home.file.".pi/agent/agents/calendar.md".text = calendarAgent;
     home.file.".pi/agent/agents/web.md".text = webAgent;
     # llama-server has two slots: the main session's and one subagent's. An
@@ -353,6 +354,7 @@ in
         # cleared, then restored afterwards; 2 GiB holds one full window.
         "--ctx-size ${toString contextWindow}"
         "--parallel 2"
+        "--sleep-idle-seconds 600"
         "--kv-unified"
         "--cache-ram 2048"
         "--temp 1.0"

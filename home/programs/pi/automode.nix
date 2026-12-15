@@ -168,6 +168,7 @@
       "bash(gh run view *)"
       "bash(gh run list *)"
       "bash(gh repo view *)"
+      "bash(gh api *)"
       "bash(intervals-icu *)"
       "bash(pathe *)"
       "bash(boxd *)"
@@ -215,8 +216,16 @@
       "bash(*/run/secrets*)"
       "bash(*.config/sops*)"
       # gh reads are allowed above. These write to GitHub, print the token
-      # (gh auth token) or run code (extensions, shell aliases).
-      "bash(gh api *)"
+      # (gh auth token) or run code (extensions, shell aliases). `gh api` is a
+      # GET unless it is given a method, fields (which turn it into a POST) or a
+      # body. The leading space keeps a path such as agent-forge from matching -f.
+      "bash(gh api* -X*)"
+      "bash(gh api* --method*)"
+      "bash(gh api* -f*)"
+      "bash(gh api* -F*)"
+      "bash(gh api* --field*)"
+      "bash(gh api* --raw-field*)"
+      "bash(gh api* --input*)"
       "bash(gh auth *)"
       "bash(gh extension *)"
       "bash(gh alias *)"

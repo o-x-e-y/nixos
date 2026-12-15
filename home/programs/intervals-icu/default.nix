@@ -15,9 +15,14 @@ let
       jq
       coreutils
     ];
-    text = builtins.replaceStrings [ "@keyFile@" ] [ osConfig.sops.secrets.intervals_icu_key.path ] (
-      builtins.readFile ./intervals-icu.sh
-    );
+    text =
+      builtins.replaceStrings
+        [ "@keyFile@" "@athleteFile@" ]
+        [
+          osConfig.sops.secrets.intervals_icu_key.path
+          osConfig.sops.secrets.intervals-icu-athlete-id.path
+        ]
+        (builtins.readFile ./intervals-icu.sh);
   };
 in
 {
