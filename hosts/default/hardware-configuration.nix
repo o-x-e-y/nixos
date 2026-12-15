@@ -20,18 +20,19 @@
     "thunderbolt"
     "usb_storage"
     "sd_mod"
+    "sdhci_pci"
   ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/2be07023-89c7-423f-923f-cba078409270";
+    device = "/dev/disk/by-uuid/a5a374c2-2f83-43ba-b062-18cde169d180";
     fsType = "ext4";
   };
 
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/6D6E-F0CA";
+    device = "/dev/disk/by-uuid/D3F4-07BE";
     fsType = "vfat";
     options = [
       "fmask=0077"
