@@ -151,6 +151,7 @@ in
         displayBrightness = 80;
         keyboardBrightness = 50;
         whenLaptopLidClosed = "lockScreen";
+        autoSuspend.action = "nothing";
         # PowerDevil only honours the locked timeout while turning the display
         # off when idle is on, so the unlocked one is the longest it allows
         # (about a week) to keep the display on while in use.
@@ -163,10 +164,20 @@ in
         displayBrightness = 80;
         keyboardBrightness = 0;
         whenLaptopLidClosed = "sleep";
+        inhibitLidActionWhenExternalMonitorConnected = false;
+        autoSuspend = {
+          action = "sleep";
+          idleTimeout = 600;
+        };
         turnOffDisplay.idleTimeoutWhenLocked = "immediately";
       };
       lowBattery = {
         whenLaptopLidClosed = "sleep";
+        inhibitLidActionWhenExternalMonitorConnected = false;
+        autoSuspend = {
+          action = "sleep";
+          idleTimeout = 600;
+        };
         turnOffDisplay.idleTimeoutWhenLocked = "immediately";
       };
     };
