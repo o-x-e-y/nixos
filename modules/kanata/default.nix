@@ -19,11 +19,10 @@ in
       enable = true;
       keyboards = {
         internalKeyboard = {
-          devices = [
-            # `ls /dev/input/by-path/` to find these
-            "/dev/input/by-path/platform-i8042-serio-0-event-kbd"
-            "/dev/input/by-path/pci-0000:64:00.3-usb-0:1:1.1-event-kbd"
-          ];
+          # Empty while moving to the PX13: kanata then grabs every keyboard it
+          # finds. Once the PX13 is set up, put its internal keyboard here
+          # (`ls /dev/input/by-path/`).
+          devices = [ ];
           extraDefCfg = "process-unmapped-keys yes";
           config = builtins.readFile ./../../dotfiles/kanata/kanata.kbd;
         };
