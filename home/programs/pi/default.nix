@@ -378,6 +378,8 @@ in
         // {
           autoMode = automode.autoMode // {
             classifierModel = "llama-server/${cfg.localModel}";
+            classifierReasoningLevel = "low";
+            fastClassifierMaxTokens = 1024;
           };
           permissions = lib.mapAttrs (_: withBare) automode.permissions;
         }
