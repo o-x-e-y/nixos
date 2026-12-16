@@ -23,7 +23,10 @@ in
           # finds. Once the PX13 is set up, put its internal keyboard here
           # (`ls /dev/input/by-path/`).
           devices = [ ];
-          extraDefCfg = "process-unmapped-keys yes";
+          extraDefCfg = ''
+            process-unmapped-keys yes
+            concurrent-tap-hold yes
+          '';
           config = builtins.readFile ./../../dotfiles/kanata/kanata.kbd;
         };
       };

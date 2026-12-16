@@ -9,6 +9,7 @@
   caps      a    s    d    f    g    h    j    k    l    ;    '    \
   lsft 102d z    x    c    v    b    n    m    ,    .    /    rsft
   lctl lmet lalt           spc                 ralt rmet rctl
+  left right f23
 )
 
 (deflayer gust
@@ -18,6 +19,7 @@
   bspc e    i    a    c    y         d    h    t    n    s    -    \
   @osl .    ,    .    p    g    '    b    m    w    x    z    @osr
   @ocl lmet lalt                spc            @qwt rmet @ocr
+  @hom @end f23
 )
 
 (deflayer gustmode
@@ -27,6 +29,7 @@
   bspc e    i    a    c    y         d    h    t    n    s    -    \
   @osl .    ,    .    p    g    '    b    m    w    x    z    @osr
   @ocl lmet lalt                spc            @qwt rmet @ocr
+  @hom @end f23
 )
 
 (deflayer qwerty
@@ -36,6 +39,12 @@
   caps      a    s    d    f    g    h    j    k    l    ;    '    @gmd
   lsft \    z    x    c    v    b    n    m    ,    .    /    rsft
   lctl lmet lalt           spc                 @gst rmet rctl
+  left right f23
+)
+
+;; The Copilot key sends Meta+Shift+F23 in one go.
+(defchordsv2
+  (lmet lsft f23) rctl 30 all-released ()
 )
 
 (defalias
@@ -62,6 +71,8 @@
   ocl (one-shot 500 lctl)
   ocr (one-shot 500 rctl)
   cbsp C-bspc
+  hom (fork left (unmod (lalt) lctl home) (lalt))
+  end (fork right (unmod (lalt) lctl end) (lalt))
 )
 
 ;; (deflayer sturdy
