@@ -252,7 +252,10 @@ in
     shortcuts."KDE Keyboard Layout Switcher"."Switch to Next Keyboard Layout" = [ ];
 
     spectacle.shortcuts = {
-      captureRectangularRegion = "Print";
+      captureRectangularRegion = [
+        "Print"
+        "Meta+S"
+      ];
       launch = "Meta+Shift+S";
     };
 
