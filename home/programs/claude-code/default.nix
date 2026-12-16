@@ -84,6 +84,7 @@ in
 
       settings = {
         statusLine = status-line;
+        theme = "dark-ansi";
 
         hooks = {
           PreToolUse = [
