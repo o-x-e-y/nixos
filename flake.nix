@@ -64,6 +64,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    rusty-teams = {
+      url = "github:danieldaeschle/rusty-teams/v0.10.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -87,6 +92,7 @@
       canvas-cli,
       deepseek-harness,
       disko,
+      rusty-teams,
       ...
     }@inputs:
     let
@@ -172,6 +178,7 @@
             nixpkgs.overlays = [
               zed-extensions.overlays.default
               oxeylyzer.overlays.default
+              rusty-teams.overlays.default
             ];
 
             home-manager.sharedModules = [

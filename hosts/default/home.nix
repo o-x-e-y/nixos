@@ -27,6 +27,7 @@
     kdePackages.kate
     spotify
     teams-for-linux
+    rusty-teams
     gimp3
     ungoogled-chromium
     mesen
