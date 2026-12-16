@@ -37,6 +37,7 @@ let
       name = "Qwen4 35B-A3B";
       # llama.cpp loads the second part of a split GGUF by itself.
       file = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf";
+      mmproj = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q5_K_XL/mmproj-F16.gguf";
       flags = [
         # The per-layer token embeddings (the "engram") stay in RAM and are
         # read as needed, so they don't take up the GPU's share.
@@ -430,6 +431,10 @@ in
           "--cache-ram 2048"
         ]
         ++ local.flags
+        ++ lib.optionals (local ? mmproj) [
+          "--mmproj ${lib.escapeShellArg local.mmproj}"
+          "--video-ffmpeg-dir ${pkgs.ffmpeg-headless}/bin"
+        ]
       );
       # Units ordered after this one wait until the model has loaded.
       Service.ExecStartPost = pkgs.writeShellScript "llama-server-ready" ''
@@ -515,6 +520,7 @@ in
               inherit (local) contextWindow;
               compat.thinkingFormat = "qwen-chat-template";
             }
+            // lib.optionalAttrs (local ? mmproj) { input = [ "text" "image" ]; }
             // local.piModel or { }
           )
         ];
