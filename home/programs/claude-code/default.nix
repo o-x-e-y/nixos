@@ -98,7 +98,7 @@ in
 
         model = "haiku";
         effortLevel = "xhigh";
-        autoCompactWindow = 400000;
+        autoCompactWindow = 1000000;
 
         modelSettings = {
           "claude-fable-5-2".effortLevel = "medium";
@@ -106,11 +106,11 @@ in
           "claude-opus-5-5".effortLevel = "high";
           "claude-sonnet-5-5" = {
             effortLevel = "high";
-            autoCompactWindow = 250000;
+            # autoCompactWindow = 1000000;
           };
           "claude-haiku-5-5" = {
             effortLevel = "high";
-            autoCompactWindow = 150000;
+            # autoCompactWindow = 1000000;
           };
         };
 
