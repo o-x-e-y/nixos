@@ -170,6 +170,14 @@ event. About 45 to 60 minutes each.
   brake. Ask whether anything was felt afterwards and read completion; a set close to
   failure is not by itself a reason to hold, because he has already weighed that (27 Sep
   2026: overhead press kept at 9 kg over a proposed 8).
+- **A placed session's loads are the heaviest he lifted for each movement in the week
+  before** *(rider, 16 Dec 2026)*. He moves loads on the day, ramping across sets, so a
+  load written ahead of time goes stale: by 15 Dec he squatted 45 kg against 35 in the
+  plan and rowed 15 against 17.5. `python tools/review/lifts.py --write` reads each set's
+  kg from the watch's FIT file on intervals.icu (Garmin's own login is not needed) and
+  sets every gym session placed after today. Warm-ups and timed holds are skipped,
+  because the watch carries a weight over from the step before (a 15 kg side plank on
+  15 Dec). Run it after each lift, then push.
 - **On the watch**, per-side targets stay per side (split squat 3×8/leg shows 8) and
   he logs the total (16), so Garmin's volume is right. The rest before a timed hold ends
   on the lap button, because a rest that ends on time starts the hold before he is in
@@ -718,6 +726,7 @@ The calendar is edited by hand, and everything else has to follow it. After a ch
 | a shift added or swapped | `work` in `workouts.json` |
 | either of the above | `python tools/nutrition/fuel.py`, then update the 🍽 event of every day whose target moved |
 | a ride was completed | `python tools/review/sessions.py`, and the verdict in `review/log.json` |
+| a lift was completed | `python tools/review/lifts.py --write`, then both pushes |
 | a target or phase, once the rider agrees | `PLAN.md`, with an inline *Changed <date>: … because …* |
 | a run placed | the calendar event · an `UNSTRUCTURED` line in `fuel.py` (see *Runs*) |
 | a lasting insight — a trend that will probably matter to future plans too — once he agrees | this skill (`~/nixos/home/programs/claude-code/skills/coach/body.md`, then rebuild), with a dated note. **Never** for a change to the current block (see *Where to look*) |
