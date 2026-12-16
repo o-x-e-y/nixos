@@ -31,11 +31,12 @@ let
         "--top-p 0.95"
         "--min-p 0"
       ];
+      contextWindow = 65536;
     };
     qwen4 = {
       name = "Qwen4 35B-A3B";
       # llama.cpp loads the second part of a split GGUF by itself.
-      file = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      file = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf";
       flags = [
         # The per-layer token embeddings (the "engram") stay in RAM and are
         # read as needed, so they don't take up the GPU's share.
@@ -49,11 +50,38 @@ let
         "--top-k 20"
         "--min-p 0"
       ];
+      contextWindow = 196608;
+      thinkingLevel = "high";
+      # pi only switches thinking on or off for this template, so each level
+      # names one of Qwen4's efforts (off, low, high, xhigh) itself. The flags
+      # above are Qwen's thinking settings; without thinking it wants these.
+      piModel.samplingParamsByThinkingLevel =
+        let
+          effort = e: {
+            chat_template_kwargs = {
+              enable_thinking = true;
+              preserve_thinking = true;
+              reasoning_effort = e;
+            };
+          };
+        in
+        {
+          off = {
+            temperature = 0.7;
+            top_p = 0.8;
+            top_k = 20;
+            min_p = 0;
+            presence_penalty = 1.5;
+          };
+          minimal = effort "low";
+          low = effort "low";
+          medium = effort "high";
+          high = effort "xhigh";
+        };
     };
   };
   local = models.${cfg.localModel};
   port = 9318;
-  contextWindow = 65536;
 
   context = import ../claude-code/context.nix { inherit lib; };
 
@@ -300,7 +328,7 @@ in
     localModel = lib.mkOption {
       type = lib.types.enum (builtins.attrNames models);
       default = "minicpm5";
-      description = "The model llama-server runs. Qwen4 needs over 25 GB of GPU memory, more than the T14 has.";
+      description = "The model llama-server runs. Qwen4 needs about 30 GB of GPU memory, more than the T14 has.";
     };
     model = lib.mkOption {
       type = lib.types.attrs;
@@ -309,7 +337,7 @@ in
         baseUrl = "http://127.0.0.1:${toString port}/v1";
         id = cfg.localModel;
         inherit (local) name;
-        inherit contextWindow;
+        inherit (local) contextWindow;
       };
       description = "The local model's OpenAI-compatible endpoint, for other programs";
     };
@@ -344,7 +372,15 @@ in
           r: [ r ] ++ lib.optional (lib.hasSuffix " *)" r) "${lib.removeSuffix " *)" r})"
         );
       in
-      builtins.toJSON (automode // { permissions = lib.mapAttrs (_: withBare) automode.permissions; });
+      builtins.toJSON (
+        automode
+        // {
+          autoMode = automode.autoMode // {
+            classifierModel = "llama-server/${cfg.localModel}";
+          };
+          permissions = lib.mapAttrs (_: withBare) automode.permissions;
+        }
+      );
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json"
         piTheme;
@@ -387,7 +423,7 @@ in
           # A subagent gets its own slot in one shared KV pool. When it
           # runs, the waiting session's slot is saved to the RAM prompt cache and
           # cleared, then restored afterwards; 2 GiB holds one full window.
-          "--ctx-size ${toString contextWindow}"
+          "--ctx-size ${toString local.contextWindow}"
           "--parallel 2"
           "--sleep-idle-seconds 600"
           "--kv-unified"
@@ -426,38 +462,40 @@ in
           '';
         }
       );
-      settings = {
-        defaultProvider = "llama-server";
-        defaultModel = cfg.model.id;
-        theme = "nixos";
-        # Extensions run inside pi with the user's full permissions, and
-        # pi-automode only gates the model's tool calls, not extensions.
-        # Versions are pinned, so a package only changes when its version here
-        # does: audit a package independently before adding it or bumping it.
-        packages = [
-          "npm:pi-claude-shimmer@1.0.8"
-          "npm:pi-open-tui@0.4.10"
-          "npm:pi-startup-header@0.4.0"
-          "npm:@nicknisi/pi-stash@0.2.2"
-          # Installed for the web agent, which loads its fetch tool itself; the
-          # main session gets none of it.
-          {
-            source = "npm:pi-quiver@6.19.0";
-            extensions = [ ];
-            prompts = [ ];
-          }
-          "npm:@czottmann/pi-automode@1.18.0"
-          # Its workflow skill is for SubagentWorkflow, which subagents.json
-          # turns off.
-          # Starts a turn after a `!` command, as Claude Code does; `!!` stays
-          # output-only.
-          "npm:pi-bang@0.1.1"
-          {
-            source = "npm:@tintinweb/pi-subagents@0.26.3";
-            skills = [ ];
-          }
-        ];
-      };
+      settings =
+        lib.optionalAttrs (local ? thinkingLevel) { defaultThinkingLevel = local.thinkingLevel; }
+        // {
+          defaultProvider = "llama-server";
+          defaultModel = cfg.model.id;
+          theme = "nixos";
+          # Extensions run inside pi with the user's full permissions, and
+          # pi-automode only gates the model's tool calls, not extensions.
+          # Versions are pinned, so a package only changes when its version here
+          # does: audit a package independently before adding it or bumping it.
+          packages = [
+            "npm:pi-claude-shimmer@1.0.8"
+            "npm:pi-open-tui@0.4.10"
+            "npm:pi-startup-header@0.4.0"
+            "npm:@nicknisi/pi-stash@0.2.2"
+            # Installed for the web agent, which loads its fetch tool itself; the
+            # main session gets none of it.
+            {
+              source = "npm:pi-quiver@6.19.0";
+              extensions = [ ];
+              prompts = [ ];
+            }
+            "npm:@czottmann/pi-automode@1.18.0"
+            # Its workflow skill is for SubagentWorkflow, which subagents.json
+            # turns off.
+            # Starts a turn after a `!` command, as Claude Code does; `!!` stays
+            # output-only.
+            "npm:pi-bang@0.1.1"
+            {
+              source = "npm:@tintinweb/pi-subagents@0.26.3";
+              skills = [ ];
+            }
+          ];
+        };
       # pi-stash takes ctrl+s. alt+s works in any terminal; the ctrl+shift keys
       # its README suggests need the Kitty keyboard protocol.
       keybindings = {
@@ -470,12 +508,15 @@ in
         api = "openai-completions";
         apiKey = "none";
         models = [
-          {
-            inherit (cfg.model) id name;
-            reasoning = true;
-            inherit contextWindow;
-            compat.thinkingFormat = "qwen-chat-template";
-          }
+          (
+            {
+              inherit (cfg.model) id name;
+              reasoning = true;
+              inherit (local) contextWindow;
+              compat.thinkingFormat = "qwen-chat-template";
+            }
+            // local.piModel or { }
+          )
         ];
       };
     };
