@@ -21,7 +21,6 @@ in
           "grahp-survival"
           "discord-thingy-token"
           "deepseek-api-key"
-          "dashscope-api-key"
           "cronometer-email"
           "cronometer-password"
           "intervals_icu_key"
@@ -61,7 +60,6 @@ in
     templates."dsh-env" = {
       content = ''
         DEEPSEEK_API_KEY=${config.sops.placeholder.deepseek-api-key}
-        DASHSCOPE_API_KEY=${config.sops.placeholder.dashscope-api-key}
         CRONOMETER_USERNAME=${config.sops.placeholder.cronometer-email}
         CRONOMETER_PASSWORD=${config.sops.placeholder.cronometer-password}
       '';

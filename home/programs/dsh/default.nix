@@ -75,44 +75,54 @@ let
       config:
         maxBytes: 65536
 
-    # pi-ai has no `qwen-cloud` provider, so the whole provider is declared.
     # `input` and `reasoningEfforts` have no usable default for a hand-declared
     # model; "off" is quoted because a bare `off` is a YAML 1.1 boolean.
     # maxTokensField and supportsUsageInStreaming are stated because pi-ai
     # treats an endpoint it doesn't recognise as OpenAI itself.
-    #
-    # `dashscope-api-key` is the Singapore key: Model Studio keys only work in
-    # the region that issued them.
     - id: llm-pi-ai
       config:
         providers:
           anthropic:
             apiKeyEnv: ANTHROPIC_API_KEY
-          qwen-cloud:
-            apiKeyEnv: DASHSCOPE_API_KEY
-            displayName: Qwen Cloud
+          # The llama-server home/programs/pi/default.nix runs (port 9318,
+          # Qwen4 35B-A3B). It ignores auth, but pi-ai needs a key or an
+          # Authorization header.
+          llama-server:
+            displayName: Qwen Local (llama.cpp)
             api: openai-completions
-            baseURL: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+            baseURL: http://127.0.0.1:9318/v1
+            headers:
+              Authorization: Bearer unused
+            # Thinking on by default, as in pi ("high" is Qwen4's xhigh).
+            reasoning: high
             models:
-              - id: qwen3.8-27b
-                name: Qwen3.8 27B
-                contextWindow: 1000000
-                maxTokens: 131072
+              - id: qwen4
+                name: Qwen4 35B-A3B
+                contextWindow: 196608
+                # Leave room in the 196k window for the prompt: DSH sends this
+                # as max_tokens.
+                maxTokens: 32768
                 input:
                   - text
                   - image
+                # qwen-chat-template only toggles thinking, so use the generic
+                # template form to pass Qwen4's own effort names.
                 reasoningEfforts:
                   "off": null
                   low: low
-                  medium: medium
-                  high: high
+                  medium: high
+                  high: xhigh
                 compat:
-                  thinkingFormat: qwen
+                  thinkingFormat: chat-template
+                  chatTemplateKwargs:
+                    enable_thinking:
+                      $var: thinking.enabled
+                    preserve_thinking: true
+                    reasoning_effort:
+                      $var: thinking.effort
+                      omitWhenOff: true
                   maxTokensField: max_tokens
                   supportsUsageInStreaming: true
-                  # pi-ai sends the system prompt under the `developer` role to
-                  # any model that declares reasoning, and DashScope answers
-                  # 400. false keeps `system`.
                   supportsDeveloperRole: false
 
     - insert:
@@ -276,7 +286,6 @@ in
         local pair var file
         for pair in \
           "DEEPSEEK_API_KEY=${osConfig.sops.secrets.deepseek-api-key.path}" \
-          "DASHSCOPE_API_KEY=${osConfig.sops.secrets.dashscope-api-key.path}" \
           "CRONOMETER_USERNAME=${osConfig.sops.secrets.cronometer-email.path}" \
           "CRONOMETER_PASSWORD=${osConfig.sops.secrets.cronometer-password.path}" \
           "ANTHROPIC_API_KEY=/run/secrets/anthropic-api-key"
