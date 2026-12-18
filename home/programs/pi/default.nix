@@ -365,23 +365,17 @@ in
       workflowsEnabled = false;
       schedulingEnabled = false;
     };
-    # pi-automode's `*` is a plain glob, so `bash(x *)` doesn't match a bare `x`.
-    home.file.".pi/agent/extensions/pi-automode/config.json".text =
+    home.file.".pi/agent/extensions/pi-automode-classifier/config.json".text =
       let
         automode = import ./automode.nix;
-        withBare = lib.concatMap (
-          r: [ r ] ++ lib.optional (lib.hasSuffix " *)" r) "${lib.removeSuffix " *)" r})"
-        );
       in
       builtins.toJSON (
         automode
         // {
-          autoMode = automode.autoMode // {
-            classifierModel = "llama-server/${cfg.localModel}";
-            classifierReasoningLevel = "low";
-            fastClassifierMaxTokens = 1024;
+          llm = automode.llm // {
+            provider = "llama-server";
+            model = cfg.model.id;
           };
-          permissions = lib.mapAttrs (_: withBare) automode.permissions;
         }
       );
     home.file.".pi/agent/themes/nixos.json".source =
@@ -476,7 +470,7 @@ in
           defaultModel = cfg.model.id;
           theme = "nixos";
           # Extensions run inside pi with the user's full permissions, and
-          # pi-automode only gates the model's tool calls, not extensions.
+          # pi-automode-classifier only gates the model's tool calls, not extensions.
           # Versions are pinned, so a package only changes when its version here
           # does: audit a package independently before adding it or bumping it.
           packages = [
@@ -491,7 +485,7 @@ in
               extensions = [ ];
               prompts = [ ];
             }
-            "npm:@czottmann/pi-automode@1.18.0"
+            "npm:pi-automode-classifier@0.5.1"
             # Its workflow skill is for SubagentWorkflow, which subagents.json
             # turns off.
             # Starts a turn after a `!` command, as Claude Code does; `!!` stays
