@@ -48,15 +48,13 @@ let
   # pnpmDeps hash. Overriding `src` alone silently reuses upstream's pnpmDeps
   # FOD, whose name and hash don't change, and pnpm dies offline.
 
-  # A profile patch rather than programs.dsh.patch, which would take over
-  # $DSH_HOME/cordis.patch.yml, where the web UI saves settings such as the
-  # locale. `{ __jsExpr = ...; }` stands in for a `!!js` tag, which writeYAML
-  # can't emit; dsh evaluates both the same way.
+  # `{ __jsExpr = ...; }` stands in for a `!!js` tag, which writeYAML can't
+  # emit; dsh evaluates both the same way.
   #
   # A patch REPLACES the targeted row's whole `config`, so any row touched here
   # restates every key it means to keep.
   cordisPatch = [
-    # Off in the web profile; stated here so all three profiles match.
+    # Off in the web profile; stated here so every profile matches.
     {
       id = "skill-filesystem";
       disabled = false;
@@ -249,6 +247,8 @@ in
 
       package = pkgs.dsh.dsh;
 
+      patch = cordisPatch;
+
       profiles = {
         tui = {
           bundles = [
@@ -257,7 +257,7 @@ in
             pkgs.dsh.bundles.context
             dsh-usage
           ];
-          patch = cordisPatch ++ tuiPatch;
+          patch = tuiPatch;
         };
         web = {
           bundles = [
@@ -267,11 +267,9 @@ in
             pkgs.dsh.bundles.turn-rewind
             pkgs.dsh.bundles.experimental-forge-bundle
           ];
-          patch = cordisPatch;
         };
         headless = {
           bundles = [ pkgs.dsh.bundles.headless ];
-          patch = cordisPatch;
         };
       };
 
