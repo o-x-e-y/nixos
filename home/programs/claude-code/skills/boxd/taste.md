@@ -1,7 +1,7 @@
 ## This viewer
 
 From `boxd taste`, `boxd ratings`, `boxd diary` and `boxd deltas` on 2026-12-22,
-read alongside the user's own account of how they watch, last given 2026-10-14.
+read alongside the user's own account of how they watch, last given 2026-12-22.
 437 films watched, 434 rated, 587 on the watchlist. Regenerate with
 `/boxd refresh-taste`.
 
@@ -166,6 +166,8 @@ their own; the numbers are their ratings:
 | Wong Kar-wai | *In the Mood for Love* 5.0 |
 | Martin Scorsese | *GoodFellas* 5.0, *The Departed* 4.5, *Shutter Island* 4.5, *Taxi Driver* 4.0, *The Wolf of Wall Street* 4.0 — ranked above Tarantino by their own account |
 | Quentin Tarantino | *Pulp Fiction* 5.0, *Django Unchained* 5.0, *Once Upon a Time... in Hollywood* 4.5, *Reservoir Dogs* 3.5 |
+| David Fincher | *The Social Network* 5.0, *Fight Club* 4.5, *Se7en* 4.5; *Gone Girl* is on the watchlist |
+| Paul Thomas Anderson | *There Will Be Blood* 4.5, *Boogie Nights* 4.5, *One Battle After Another* 4.0; *Magnolia* and *Phantom Thread* are on the watchlist |
 | Richard Linklater | *Boyhood* 4.5, *Blue Moon* 4.5, *Hit Man* 4.0 |
 | Jane Schoenbrun | *I Saw the TV Glow* 4.0, *Teenage Sex and Death at Camp Miasma* 4.0 |
 | Robert Eggers | *Nosferatu* 4.5, *The Witch* 4.0, *The Lighthouse* 4.0; *Werwulf* is on the watchlist |
@@ -186,10 +188,8 @@ by their own account he doesn't belong here: they were just in a good mood for
 `boxd taste` only looks up directors for films rated 4.5 or higher, and only
 lists those with two or more of them. That misses one-film favourites (Wong) and
 directors who live at 4.0 (Schoenbrun, most of Eggers). So the table above comes
-from the user, not from that output. Two names the numbers would add, which the
-user hasn't confirmed: David Fincher (*The Social Network* 5.0, *Fight Club* 4.5,
-*Se7en* 4.5) and Paul Thomas Anderson (*There Will Be Blood* 4.5, *Boogie Nights*
-4.5, *One Battle After Another* 4.0).
+from the user, not from that output. Fincher and Anderson came from
+the numbers first, and the user confirmed liking both.
 
 **Drama is home** (224 rated, 3.88), with crime (3.86) and mystery (3.82) also
 above their mean: *The Handmaiden*, *Parasite*, *Strange Darling*. Formally
