@@ -113,9 +113,8 @@
 
               claudeCodeOverride = {
                 enable = true;
-                version = "2.1.341";
-                hash = "sha256-v88LII22orxtaJEZQF8tbH8z6svCBePNYXk/D2E8u40=";
-              };
+              }
+              // nixpkgs.lib.importJSON ./hosts/default/claude-code-pin.json;
 
               nixpkgs.overlays = [
                 pathe-cli.overlays.default
@@ -191,6 +190,11 @@
         ];
     in
     {
+      # For nix-update, which finds a package through the flake's outputs.
+      packages.x86_64-linux.gufo =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./home/programs/pi/gufo.nix
+          { };
+
       nixosConfigurations.px13 = mkLaptop ./hosts/px13;
       nixosConfigurations.t14 = mkLaptop ./hosts/t14;
 
