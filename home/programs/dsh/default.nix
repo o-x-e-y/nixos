@@ -77,11 +77,11 @@ let
       id = "llm-pi-ai";
       config.providers = {
         anthropic.apiKeyEnv = "ANTHROPIC_API_KEY";
-        # The llama-server home/programs/pi/default.nix runs (port 9318,
+        # The Gufo server home/programs/pi/default.nix runs (port 9318,
         # Qwen4 35B-A3B). It ignores auth, but pi-ai needs a key or an
         # Authorization header.
-        llama-server = {
-          displayName = "Qwen Local (llama.cpp)";
+        gufo = {
+          displayName = "Qwen Local (Gufo)";
           api = "openai-completions";
           baseURL = "http://127.0.0.1:9318/v1";
           headers.Authorization = "Bearer unused";
