@@ -39,8 +39,8 @@ Run `boxd --help`, or `boxd <command> --help`, whenever a flag is unclear.
 this account, then cached a month), so run it only when the question is really
 about consensus — the profile below already carries its findings.
 
-Plain `boxd diary` reads the RSS feed, which only holds the latest 50 viewings.
-`--year` pages the HTML diary instead, at about three requests a year. Its
+Plain `boxd diary` reads the RSS feed, which only holds the latest 10 or so
+viewings. `--year` pages the HTML diary instead, at about three requests a year. Its
 entries carry review text only where the feed still has it; an older entry with
 `"has_review": true` and `"review": null` has a review that was not fetched, not
 an empty one.
@@ -105,7 +105,8 @@ usual shape when the request is open-ended, and label it as such.
 
 If the request is `refresh-taste` (or otherwise asks to update the profile
 above), run `boxd taste --refresh --json`, `boxd ratings --refresh --json`,
-`boxd diary --refresh --json` and `boxd watchlist --refresh --json`, then
+`boxd diary --year YYYY --refresh --json` for each year since the last refresh
+(the plain feed is too short) and `boxd watchlist --refresh --json`, then
 rewrite `home/programs/claude-code/skills/boxd/taste.md` in the repo from what they
 return — same shape as what is there, every claim traceable to a number or a
 quote in the output. Claims marked "by their own account" come from the user,

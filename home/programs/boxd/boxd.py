@@ -466,7 +466,7 @@ _RELEASE_YEAR = re.compile(r'class="col-releaseyear[^"]*"><span>(\d{4})</span>')
 def _diary_year(args) -> list[dict]:
     """Every viewing dated in one year, from the HTML diary.
 
-    The feed stops at the latest 50 viewings, so a whole year has to come from
+    The feed stops at the latest 10 or so viewings, so a whole year has to come from
     the diary pages: 50 rows each, about three requests for a year of this
     account. The rows carry no review text, only whether there is one, so the
     text is filled in from the feed for the viewings it still covers.
@@ -518,8 +518,8 @@ def cmd_diary(args) -> dict:
 
     The feed is the one part of Letterboxd with a documented shape, and it
     carries what the HTML diary makes you reassemble: watch date, rating,
-    rewatch and like flags, and the review text. It only holds the latest 50
-    viewings, which is what --year is for.
+    rewatch and like flags, and the review text. It only holds the latest
+    10 or so viewings, which is what --year is for.
     """
     if args.year:
         entries = _diary_year(args)
@@ -981,7 +981,7 @@ def main(argv: list[str] | None = None) -> int:
         "--year",
         type=int,
         help="every viewing dated in this year, from the HTML diary rather than "
-        "the feed, which only holds the latest 50",
+        "the feed, which only holds the latest 10 or so",
     )
 
     deltas = add("deltas", "where their ratings part from the Letterboxd average")
