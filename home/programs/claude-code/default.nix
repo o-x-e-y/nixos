@@ -20,10 +20,9 @@ let
     boxdUser = config.apps.boxd.user;
   };
 
-  # Prints the `version` + `hash` lines to paste into flake.nix for
-  # claudeCodeOverride (hosts/default/claude-code-override.nix), which fetches
-  # from the same place. Takes a version, or resolves the newest one when given
-  # none.
+  # Prints hosts/default/claude-code-pin.json for claudeCodeOverride
+  # (hosts/default/claude-code-override.nix), which fetches from the same
+  # place. Takes a version, or resolves the newest one when given none.
   claude-hash =
     let
       baseUrl = "https://downloads.claude.ai/claude-code-releases";
@@ -44,9 +43,10 @@ let
             | jq -er '.platforms["linux-x64"].checksum'
         )
 
-        printf 'version = "%s";\nhash = "%s";\n' \
-          "$version" \
-          "$(nix hash convert --hash-algo sha256 --to sri "$checksum")"
+        jq -n \
+          --arg version "$version" \
+          --arg hash "$(nix hash convert --hash-algo sha256 --to sri "$checksum")" \
+          '{version: $version, hash: $hash}'
       '';
     };
 
