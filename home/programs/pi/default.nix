@@ -22,8 +22,13 @@ let
     cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
   });
 
+  gufo = pkgs.callPackage ./gufo.nix { };
+
+  qwen4Dir = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q4_K_XL";
+
   models = {
     minicpm5 = {
+      engine = "llama-server";
       name = "MiniCPM5 15B-A2.5B";
       file = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
       flags = [
@@ -34,19 +39,16 @@ let
       contextWindow = 65536;
     };
     qwen4 = {
+      engine = "gufo";
       name = "Qwen4 35B-A3B";
-      # llama.cpp loads the second part of a split GGUF by itself.
-      file = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf";
-      mmproj = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q5_K_XL/mmproj-F16.gguf";
+      # Gufo loads the second part of a split GGUF by itself. It runs Qwen4 as
+      # Q4 or Q8, not Q5, and needs the BF16 image projector.
+      file = "${qwen4Dir}/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      mmproj = "${qwen4Dir}/mmproj-BF16.gguf";
       flags = [
-        # The per-layer token embeddings (the "engram") stay in RAM and are
-        # read as needed, so they don't take up the GPU's share.
-        "--load-mode mmap"
-        "--lazy-mode on"
-        "-ot per_layer_token_embd=CPU"
-        "--spec-type draft-mtp"
-        "--spec-draft-n-max 2"
-        "--temp 1.0"
+        "--speculative dflash2"
+        "--dflash-model ${qwen4Dir}/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
+        "--temperature 1.0"
         "--top-p 0.95"
         "--top-k 20"
         "--min-p 0"
@@ -83,6 +85,56 @@ let
   };
   local = models.${cfg.localModel};
   port = 9318;
+
+  serverCommand = {
+    llama-server = lib.concatStringsSep " " (
+      [
+        (lib.getExe' llama-cpp "llama-server")
+        "--model ${lib.escapeShellArg local.file}"
+        "--alias ${cfg.model.id}"
+        "--host 127.0.0.1"
+        "--port ${toString port}"
+        "--n-gpu-layers 99"
+        "--flash-attn on"
+        # A subagent gets its own slot in one shared KV pool. When it
+        # runs, the waiting session's slot is saved to the RAM prompt cache and
+        # cleared, then restored afterwards; 2 GiB holds one full window.
+        "--ctx-size ${toString local.contextWindow}"
+        "--parallel 2"
+        "--sleep-idle-seconds 600"
+        "--kv-unified"
+        "--cache-ram 2048"
+      ]
+      ++ local.flags
+    );
+    # Gufo keeps the model in memory for as long as it runs, so llama-swap
+    # starts it on the first request and stops it after ten idle minutes.
+    gufo = "${lib.getExe pkgs.llama-swap} --listen 127.0.0.1:${toString port} --config ${llamaSwapConfig}";
+  };
+
+  llamaSwapConfig = (pkgs.formats.yaml { }).generate "llama-swap.yaml" {
+    # Would keep requests and replies readable in its web UI.
+    captureBuffer = 0;
+    models.${cfg.model.id} = {
+      cmd = lib.concatStringsSep " " (
+        [
+          "${lib.getExe gufo} serve --host 127.0.0.1 --port \${PORT}"
+          # One session for the main agent and one for a subagent.
+          "--sessions 2"
+          "llm"
+          "--model ${local.file}"
+          "--mmproj ${local.mmproj}"
+          "--served-model-name ${cfg.model.id}"
+          "--context ${toString local.contextWindow}"
+          # Enough for one full window; the default takes half of the free RAM.
+          "--cache-ram-bytes ${toString (5 * 1024 * 1024 * 1024)}"
+        ]
+        ++ local.flags
+      );
+      checkEndpoint = "/ready";
+      ttl = 600;
+    };
+  };
 
   context = import ../claude-code/context.nix { inherit lib; };
 
@@ -300,7 +352,7 @@ let
         sleep 0.5
       done
       if ! curl -sf "$health" >/dev/null; then
-        echo "llama-server is not up; see journalctl --user -u llama-server" >&2
+        echo "${local.engine} is not up; see journalctl --user -u ${local.engine}" >&2
         exit 1
       fi
       exec ${lib.getExe pkgs.pi-coding-agent} --exclude-tools 'mcp__gcal__*' "$@"
@@ -324,12 +376,12 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable pi, a minimal coding harness, with a local llama-server";
+      description = "Enable pi, a minimal coding harness, with a local model server";
     };
     localModel = lib.mkOption {
       type = lib.types.enum (builtins.attrNames models);
       default = "minicpm5";
-      description = "The model llama-server runs. Qwen4 needs about 30 GB of GPU memory, more than the T14 has.";
+      description = "The model to run locally. Qwen4 needs up to 42 GB of GPU memory, more than the T14 has.";
     };
     model = lib.mkOption {
       type = lib.types.attrs;
@@ -348,14 +400,15 @@ in
     home.packages = [
       llama-cpp
       llm
-    ];
+    ]
+    ++ lib.optional (local.engine == "gufo") gufo;
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
     home.file.".pi/agent/extensions/cd.ts".source = ./cd.ts;
     home.file.".pi/agent/agents/calendar.md".text = calendarAgent;
     home.file.".pi/agent/agents/web.md".text = webAgent;
-    # llama-server has two slots: the main session's and one subagent's. An
+    # The model server has two slots: the main session's and one subagent's. An
     # unknown agent type would otherwise fall back to one with every tool.
     home.file.".pi/agent/subagents.json".text = builtins.toJSON {
       disableDefaultAgents = true;
@@ -373,7 +426,7 @@ in
         automode
         // {
           llm = automode.llm // {
-            provider = "llama-server";
+            provider = local.engine;
             model = cfg.model.id;
           };
         }
@@ -404,36 +457,13 @@ in
       };
     };
 
-    systemd.user.services.llama-server = {
-      Unit.Description = "llama.cpp server for ${local.name}";
+    systemd.user.services.${local.engine} = {
+      Unit.Description = "${local.engine} for ${local.name}";
       Install.WantedBy = [ "default.target" ];
       Service.Restart = "on-failure";
-      Service.ExecStart = lib.concatStringsSep " " (
-        [
-          (lib.getExe' llama-cpp "llama-server")
-          "--model ${lib.escapeShellArg local.file}"
-          "--alias ${cfg.model.id}"
-          "--host 127.0.0.1"
-          "--port ${toString port}"
-          "--n-gpu-layers 99"
-          "--flash-attn on"
-          # A subagent gets its own slot in one shared KV pool. When it
-          # runs, the waiting session's slot is saved to the RAM prompt cache and
-          # cleared, then restored afterwards; 2 GiB holds one full window.
-          "--ctx-size ${toString local.contextWindow}"
-          "--parallel 2"
-          "--sleep-idle-seconds 600"
-          "--kv-unified"
-          "--cache-ram 2048"
-        ]
-        ++ local.flags
-        ++ lib.optionals (local ? mmproj) [
-          "--mmproj ${lib.escapeShellArg local.mmproj}"
-          "--video-ffmpeg-dir ${pkgs.ffmpeg-headless}/bin"
-        ]
-      );
-      # Units ordered after this one wait until the model has loaded.
-      Service.ExecStartPost = pkgs.writeShellScript "llama-server-ready" ''
+      Service.ExecStart = serverCommand.${local.engine};
+      # Units ordered after this one wait until the server answers.
+      Service.ExecStartPost = pkgs.writeShellScript "${local.engine}-ready" ''
         until ${lib.getExe pkgs.curl} -sf http://127.0.0.1:${toString port}/health >/dev/null; do
           kill -0 "$MAINPID" 2>/dev/null || exit 1
           sleep 0.5
@@ -466,7 +496,7 @@ in
       settings =
         lib.optionalAttrs (local ? thinkingLevel) { defaultThinkingLevel = local.thinkingLevel; }
         // {
-          defaultProvider = "llama-server";
+          defaultProvider = local.engine;
           defaultModel = cfg.model.id;
           theme = "nixos";
           # Extensions run inside pi with the user's full permissions, and
@@ -504,7 +534,7 @@ in
         "app.thinking.save" = [ "alt+s" ];
         "app.session.toggleSort" = [ "alt+s" ];
       };
-      models.providers.llama-server = {
+      models.providers.${local.engine} = {
         baseUrl = "http://127.0.0.1:${toString port}/v1";
         api = "openai-completions";
         apiKey = "none";
@@ -516,7 +546,12 @@ in
               inherit (local) contextWindow;
               compat.thinkingFormat = "qwen-chat-template";
             }
-            // lib.optionalAttrs (local ? mmproj) { input = [ "text" "image" ]; }
+            // lib.optionalAttrs (local ? mmproj) {
+              input = [
+                "text"
+                "image"
+              ];
+            }
             // local.piModel or { }
           )
         ];
