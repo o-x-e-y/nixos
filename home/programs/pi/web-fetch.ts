@@ -42,7 +42,7 @@ async function assertPublic(url: URL) {
 // Web agents run inside the main pi process, and each one loads this file
 // again, so the guard is installed once and only checks requests made inside
 // `guarded`: the fetch tool's. The rest of pi, such as its model calls to
-// llama-server, goes straight through.
+// the model server, goes straight through.
 const guarded: AsyncLocalStorage<true> = ((globalThis as any)[Symbol.for("nixos.pi.web-fetch")] ??= (() => {
   const store = new AsyncLocalStorage<true>();
   const unguarded = globalThis.fetch;
