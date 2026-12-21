@@ -60,7 +60,8 @@ holds film by film, so treat them as colour, not as rules.
 
 They stand behind these (*The Sheep Detectives* and *Coyote vs. Acme* were added
 from the data later, so they haven't been asked about those two), but two are
-personal rather than predictive: *New Kids* is home turf (they are Dutch), and *SpongeBob* carries childhood sentiment. What generalises is the affection for
+personal rather than predictive: *New Kids* is home turf (they are Dutch), and
+*SpongeBob* carries childhood sentiment. What generalises is the affection for
 films with an unserious nature that fully commit to it — *SpongeBob*, *Sisu* —
 not a taste for Dutch comedy or kids' films. *De Tatta's: Daan*, also a Dutch
 comedy, got 1.0: "echt bedroevend dit". *Tummy Tom 3* got 4.0 and "lowk beste
@@ -118,12 +119,12 @@ horror where the cruelty is the point — *Saw*, *Terrifier*, *28 Years Later* �
 and horror that runs on jumpscares — *The Nun*, *Insidious*. Horror with a
 filmmaker and an idea does very well, even when it gets gruesome: *Strange
 Darling* 5.0, *Obsession* 5.0, *Let the Right One In* 4.5, *Sinners* 4.5, *Talk
-to Me* 4.5, *The Substance* 4.5, *Bring Her Back* 4.0, *Longlegs* 4.0, Eggers 4.0–4.5. Where a film sits isn't always clear
-beforehand, so a horror title that leans nasty, extreme or jumpscare-heavy gets
-a plain warning saying how, and they decide. For a classic the warning can be
-lighter: its reputation is part of why they would go, and they know roughly
-what they are in for. *The Texas Chain Saw Massacre* and *Halloween* both got
-3.5: good, not great.
+to Me* 4.5, *The Substance* 4.5, *Bring Her Back* 4.0, *Longlegs* 4.0, Eggers
+4.0–4.5. Where a film sits isn't always clear beforehand, so a horror title that
+leans nasty, extreme or jumpscare-heavy gets a plain warning saying how, and
+they decide. For a classic the warning can be lighter: its reputation is part of
+why they would go, and they know roughly what they are in for. *The Texas Chain
+Saw Massacre* and *Halloween* both got 3.5: good, not great.
 
 ### What actually holds
 
@@ -138,13 +139,13 @@ They are about how a film was made. On *One Night Only*: "2 really hot actors in
 overlit shots doing a dozen product placements each make this feel like a
 commercial more than anything." Corporate, over-lit, assembled by committee.
 Writing and tone count as much as the look. On *Verity* (2.5): "for a movie
-about two writers it's sort of unbelievable they allowed dialog this bad to
-stay in." On *The Social Reckoning* (2.5): "such good actors be given such a bad
+about two writers it's sort of unbelievable they allowed dialog this bad to stay
+in." On *The Social Reckoning* (2.5): "such good actors be given such a bad
 scenario to work with." On *Ramayana* (3.0): "score playing throughout even the
 smallest scenes, characters who don't act like actual human beings and an
-overreliance on visuals over substance." On *Forgotten Island* (3.0)
-they loved the premise and the camera, but "the anime/meme edits with weird faces they keep throwing at
-you just took me right out of the immersion every time."
+overreliance on visuals over substance." On *Forgotten Island* (3.0) they loved
+the premise and the camera, but "the anime/meme edits with weird faces they keep
+throwing at you just took me right out of the immersion every time."
 
 **Looks don't rescue a thin story.** *Hexed* (3.0) is "artistically lovely"
 but "narratively vacuous [...] a gem wasted"; *Hope* (3.5) "feels like 2 acts
@@ -196,9 +197,10 @@ above their mean: *The Handmaiden*, *Parasite*, *Strange Darling*. Formally
 ambitious but emotionally direct is the sweet spot — *Aftersun*, *In the Mood
 for Love*, *The Apartment*, and lately *Coward* 5.0, seen twice in nine days. On
 *Amélie* (5.0): "this might be the best thing i've ever seen." On *Queen at Sea*
-(4.5): "if i can experience even half of the love that beams off Tom Courtenay in
-every scene I'll have lived a life worth living." On *Black Swan*: "I love
-when movies adapt another piece of art while also being about creating that piece of art."
+(4.5): "if i can experience even half of the love that beams off Tom Courtenay
+in every scene I'll have lived a life worth living." On *Black Swan*: "I love
+when movies adapt another piece of art while also being about creating that
+piece of art."
 
 **Volume.** 176 diary entries in 2026 up to 20 December, about 15 a month, and
 21–23 a month from September to November. 26 of them are rewatches, about one in
@@ -224,13 +226,13 @@ screen is nearly always a good bet. A streaming-only pick is the weaker one.
 
 **The watchlist is 587 films and skews older than their history** — 276 from the
 1990s–2010s and 147 from before 1990, up from 78 in September. A quarter of the
-watchlist is pre-1990, against 8% of what they have rated. That backlog is
-where the films they mean to get to already live; prefer it to inventing suggestions. **A watchlist title
-that is actually showing always gets mentioned**, whatever else in this file
-would argue against it. They put it there themselves. Attach any warning that
-applies, but recommend it anyway. Check the watchlist against the whole
-programme, not just the films that look like an obvious fit: *Club Kid*, one of
-their most anticipated films of 2026, was nearly missed that way.
+watchlist is pre-1990, against 8% of what they have rated. That backlog is where
+the films they mean to get to already live; prefer it to inventing suggestions.
+**A watchlist title that is actually showing always gets mentioned**, whatever
+else in this file would argue against it. They put it there themselves. Attach
+any warning that applies, but recommend it anyway. Check the watchlist against
+the whole programme, not just the films that look like an obvious fit: *Club
+Kid*, one of their most anticipated films of 2026, was nearly missed that way.
 
 **Auteurs first, but nothing is off the table.** In their own words they prefer
 "the more artistically outspoken auteurs and interesting unique stories, but if
