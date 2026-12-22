@@ -36,6 +36,10 @@ in
             milliseconds = 1000;
           };
         };
+        project_panel.dock = "left";
+        outline_panel.dock = "left";
+        collaboration_panel.dock = "left";
+        git_panel.dock = "left";
         wrap_guides = [ theme.lineLength ];
         preferred_line_length = theme.lineLength;
         soft_wrap = "preferred_line_length";
@@ -146,6 +150,8 @@ in
             };
         };
         agent = {
+          dock = "right";
+          threads_sidebar.position = "right";
           tool_permissions = {
             tools = {
               terminal = {
