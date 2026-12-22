@@ -96,7 +96,7 @@ in
           UserPromptSubmit = [ { hooks = [ usageGuardHook ]; } ];
         };
 
-        model = "haiku";
+        model = "claude-opus-5-6";
         effortLevel = "xhigh";
         autoCompactWindow = 1000000;
 
@@ -104,6 +104,9 @@ in
           "claude-fable-5-2".effortLevel = "medium";
           "claude-opus-5".effortLevel = "xhigh";
           "claude-opus-5-5".effortLevel = "high";
+          "claude-opus-5-6".effortLevel = "high";
+          "claude-sonnet-5-6".effortLevel = "high";
+          "claude-haiku-5-6".effortLevel = "high";
           "claude-sonnet-5-5" = {
             effortLevel = "high";
             # autoCompactWindow = 1000000;
