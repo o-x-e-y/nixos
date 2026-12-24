@@ -9,6 +9,13 @@
 
   home-manager.sharedModules = [ { apps.pi.localModel = "qwen4"; } ];
 
+  # For localModel = "muse-glimmer": without this cache its Gufo is a ROCm source
+  # build. Rebuild once with the cache before switching to that model.
+  nix.settings.extra-substituters = [ "https://gufo.cachix.org" ];
+  nix.settings.extra-trusted-public-keys = [
+    "gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE="
+  ];
+
   # By default the GPU can only map half of RAM, 32 of the 64 GB, which is
   # too little for a 30-40 GB model plus its context. 12582912 4 KiB pages
   # is 48 GiB, leaving 16 for everything else.

@@ -69,6 +69,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Pins the Gufo it was tested with. Its nixpkgs doesn't follow ours, because
+    # that build isn't in Gufo's cache.
+    muse-glimmer.url = "github:franzmoca/muse-glimmer-gufo-extension/v0.6.0";
+
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";

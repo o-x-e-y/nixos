@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -24,7 +25,14 @@ let
 
   gufo = pkgs.callPackage ./gufo.nix { };
 
+  # The release archive has no SDK to build an extension with, so this is
+  # upstream's flake build.
+  gufoMuse =
+    inputs.muse-glimmer.inputs.gufo.lib.${pkgs.stdenv.hostPlatform.system}.withExtensionModules
+      { extensions = [ inputs.muse-glimmer ]; };
+
   qwen4Dir = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q4_K_XL";
+  museDir = "${config.home.homeDirectory}/models/Muse-Glimmer-1.5-30B-INT4";
 
   models = {
     minicpm5 = {
@@ -82,6 +90,34 @@ let
           high = effort "xhigh";
         };
     };
+    muse-glimmer = {
+      engine = "gufo";
+      package = gufoMuse;
+      name = "Muse Glimmer 1.5 30B";
+      # Meta's INT4 directories; the first one includes the image encoder.
+      file = museDir;
+      flags = [
+        "--speculative dflash2"
+        "--dflash-model ${museDir}-assistant"
+        # For clients that send no effort, such as Zed; the default is xhigh.
+        "--reasoning-effort low"
+      ];
+      contextWindow = 262144;
+      thinkingLevel = "high";
+      piModel = {
+        input = [
+          "text"
+          "image"
+        ];
+        compat.thinkingFormat = "openai";
+        thinkingLevelMap = {
+          # pi sends nothing for off by default, which Glimmer takes as xhigh.
+          off = "none";
+          minimal = null;
+          xhigh = "xhigh";
+        };
+      };
+    };
   };
   local = models.${cfg.localModel};
   port = 9318;
@@ -118,12 +154,14 @@ let
     models.${cfg.model.id} = {
       cmd = lib.concatStringsSep " " (
         [
-          "${lib.getExe gufo} serve --host 127.0.0.1 --port \${PORT}"
+          "${lib.getExe (local.package or gufo)} serve --host 127.0.0.1 --port \${PORT}"
           # One session for the main agent and one for a subagent.
           "--sessions 2"
           "llm"
           "--model ${local.file}"
-          "--mmproj ${local.mmproj}"
+        ]
+        ++ lib.optional (local ? mmproj) "--mmproj ${local.mmproj}"
+        ++ [
           "--served-model-name ${cfg.model.id}"
           "--context ${toString local.contextWindow}"
           # Enough for one full window; the default takes half of the free RAM.
@@ -401,7 +439,7 @@ in
       llama-cpp
       llm
     ]
-    ++ lib.optional (local.engine == "gufo") gufo;
+    ++ lib.optional (local.engine == "gufo") (local.package or gufo);
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
