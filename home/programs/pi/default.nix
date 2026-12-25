@@ -10,56 +10,6 @@ let
 
   llm-server = config.apps.local-llm.server;
 
-  # How pi sets thinking on each of apps.local-llm's models.
-  thinkingFor =
-    id:
-    {
-      qwen4 = {
-        defaultLevel = "high";
-        # pi only switches thinking on or off for this template, so each level
-        # names one of Qwen4's efforts (off, low, high, xhigh) itself. The
-        # server's flags are Qwen's thinking settings; without thinking it wants
-        # these.
-        model.samplingParamsByThinkingLevel =
-          let
-            effort = e: {
-              chat_template_kwargs = {
-                enable_thinking = true;
-                preserve_thinking = true;
-                reasoning_effort = e;
-              };
-            };
-          in
-          {
-            off = {
-              temperature = 0.7;
-              top_p = 0.8;
-              top_k = 20;
-              min_p = 0;
-              presence_penalty = 1.5;
-            };
-            minimal = effort "low";
-            low = effort "low";
-            medium = effort "high";
-            high = effort "xhigh";
-          };
-      };
-      muse-glimmer = {
-        defaultLevel = "high";
-        model = {
-          compat.thinkingFormat = "openai";
-          thinkingLevelMap = {
-            # pi sends nothing for off by default, which Glimmer takes as xhigh.
-            off = "none";
-            minimal = null;
-            xhigh = "xhigh";
-          };
-        };
-      };
-    }
-    .${id} or { };
-  defaultThinking = thinkingFor llm-server.defaultId;
-
   context = import ../claude-code/context.nix { inherit lib; };
 
   inherit (import ../../theme.nix) colors;
@@ -276,7 +226,7 @@ let
         sleep 0.5
       done
       if ! curl -sf "$health" >/dev/null; then
-        echo "${llm-server.engine} is not up; see journalctl --user -u ${llm-server.engine}" >&2
+        echo "The local model server is not up; see journalctl --user -u local-llm" >&2
         exit 1
       fi
       exec ${lib.getExe pkgs.pi-coding-agent} --exclude-tools 'mcp__gcal__*' "$@"
@@ -381,12 +331,12 @@ in
         }
       );
       settings =
-        lib.optionalAttrs (defaultThinking ? defaultLevel) {
-          defaultThinkingLevel = defaultThinking.defaultLevel;
+        lib.optionalAttrs (llm-server.default.pi ? defaultLevel) {
+          defaultThinkingLevel = llm-server.default.pi.defaultLevel;
         }
         // {
-          defaultProvider = llm-server.engine;
-          defaultModel = llm-server.defaultId;
+          defaultProvider = "local";
+          defaultModel = llm-server.default.id;
           theme = "nixos";
           # Extensions run inside pi with the user's full permissions, and
           # pi-automode-classifier only gates the model's tool calls, not extensions.
@@ -423,7 +373,7 @@ in
         "app.thinking.save" = [ "alt+s" ];
         "app.session.toggleSort" = [ "alt+s" ];
       };
-      models.providers.${llm-server.engine} = {
+      models.providers.local = {
         baseUrl = "${llm-server.url}/v1";
         api = "openai-completions";
         apiKey = "none";
@@ -432,7 +382,6 @@ in
           {
             inherit (model) id name contextWindow;
             reasoning = true;
-            compat.thinkingFormat = "qwen-chat-template";
           }
           // lib.optionalAttrs model.images {
             input = [
@@ -440,7 +389,7 @@ in
               "image"
             ];
           }
-          // (thinkingFor model.id).model or { }
+          // model.pi.model
         ) llm-server.models;
       };
     };

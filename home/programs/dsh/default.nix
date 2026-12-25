@@ -51,49 +51,6 @@ let
   # The VPS imports dsh without the local-llm module.
   localLlm = config.apps.local-llm or { enable = false; };
 
-  # How dsh sets thinking on each of apps.local-llm's models.
-  localThinking = {
-    minicpm5 = {
-      reasoningEfforts = {
-        off = null;
-        high = "high";
-      };
-      compat.thinkingFormat = "qwen-chat-template";
-    };
-    # qwen-chat-template only toggles thinking, so use the generic template
-    # form to pass Qwen4's own effort names.
-    qwen4 = {
-      reasoningEfforts = {
-        off = null;
-        low = "low";
-        medium = "high";
-        high = "xhigh";
-      };
-      compat = {
-        thinkingFormat = "chat-template";
-        chatTemplateKwargs = {
-          enable_thinking."$var" = "thinking.enabled";
-          preserve_thinking = true;
-          reasoning_effort = {
-            "$var" = "thinking.effort";
-            omitWhenOff = true;
-          };
-        };
-      };
-    };
-    muse-glimmer = {
-      reasoningEfforts = {
-        # Sent as an effort: without one, Glimmer thinks at its server's default.
-        off = "none";
-        low = "low";
-        medium = "medium";
-        high = "high";
-        xhigh = "xhigh";
-      };
-      compat.thinkingFormat = "openai";
-    };
-  };
-
   # `{ __jsExpr = ...; }` stands in for a `!!js` tag, which writeYAML can't
   # emit; dsh evaluates both the same way.
   #
@@ -127,8 +84,8 @@ let
       // lib.optionalAttrs localLlm.enable {
         # Gufo and llama-server ignore auth, but pi-ai needs a key or an
         # Authorization header.
-        ${localLlm.server.engine} = {
-          displayName = "Local (${localLlm.server.engine})";
+        local = {
+          displayName = "Local";
           api = "openai-completions";
           baseURL = "${localLlm.server.url}/v1";
           headers.Authorization = "Bearer unused";
@@ -140,8 +97,8 @@ let
             # max_tokens.
             maxTokens = 32768;
             input = [ "text" ] ++ lib.optional model.images "image";
-            inherit (localThinking.${model.id}) reasoningEfforts;
-            compat = localThinking.${model.id}.compat // {
+            inherit (model.dsh) reasoningEfforts;
+            compat = model.dsh.compat // {
               maxTokensField = "max_tokens";
               supportsUsageInStreaming = true;
               supportsDeveloperRole = false;
