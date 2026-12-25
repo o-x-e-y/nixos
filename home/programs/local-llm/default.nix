@@ -33,6 +33,7 @@ let
   enabled = map (id: models.${id} // { inherit id; }) cfg.models;
   port = 9318;
   loadedId = "loaded";
+  apiKeyFile = "${config.xdg.stateHome}/local-llm/api-key";
 
   # Each engine's entry in llama-swap's config.
   engines = {
@@ -82,6 +83,9 @@ let
   llamaSwapConfig = (pkgs.formats.yaml { }).generate "llama-swap.yaml" {
     # Would keep requests and replies readable in its web UI.
     captureBuffer = 0;
+    # Any web page can send requests to localhost, and llama-swap accepts every
+    # origin.
+    apiKeys = [ "\${env.LOCAL_LLM_API_KEY}" ];
     models = lib.listToAttrs (
       map (model: lib.nameValuePair model.id (engines.${model.engine} model // { ttl = 600; })) enabled
     );
@@ -92,6 +96,13 @@ let
       name = "Loaded model";
     };
   };
+
+  serve = pkgs.writeShellScript "local-llm-serve" ''
+    set -eu
+    LOCAL_LLM_API_KEY=$(< ${lib.escapeShellArg apiKeyFile})
+    export LOCAL_LLM_API_KEY
+    exec ${lib.getExe pkgs.llama-swap} --listen 127.0.0.1:${toString port} --config ${llamaSwapConfig}
+  '';
 in
 {
   options.apps.local-llm = {
@@ -115,6 +126,8 @@ in
         default = builtins.head enabled;
         # For programs that don't care which model answers: it never unloads one.
         inherit loadedId;
+        # Every endpoint but /health wants the key in this file.
+        inherit apiKeyFile;
       };
       description = "The server's address and models, for other programs";
     };
@@ -126,13 +139,20 @@ in
     ]
     ++ lib.optional (lib.any (model: model.engine == "gufo") enabled) gufo;
 
+    # Before the service (re)starts, which reads it.
+    home.activation.localLlmApiKey = lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "writeBoundary" ] ''
+      if [ ! -s ${lib.escapeShellArg apiKeyFile} ]; then
+        run install -Dm600 <(head -c 32 /dev/urandom | base64) ${lib.escapeShellArg apiKeyFile}
+      fi
+    '';
+
     systemd.user.services.local-llm = {
       Unit.Description = "Local model server for ${
         lib.concatMapStringsSep ", " (model: model.name) enabled
       }";
       Install.WantedBy = [ "default.target" ];
       Service.Restart = "on-failure";
-      Service.ExecStart = "${lib.getExe pkgs.llama-swap} --listen 127.0.0.1:${toString port} --config ${llamaSwapConfig}";
+      Service.ExecStart = serve;
       # Units ordered after this one wait until the server answers.
       Service.ExecStartPost = pkgs.writeShellScript "local-llm-ready" ''
         until ${lib.getExe pkgs.curl} -sf http://127.0.0.1:${toString port}/health >/dev/null; do

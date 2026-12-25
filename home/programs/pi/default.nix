@@ -376,7 +376,7 @@ in
       models.providers.local = {
         baseUrl = "${llm-server.url}/v1";
         api = "openai-completions";
-        apiKey = "none";
+        apiKey = "!cat ${llm-server.apiKeyFile}";
         models = map (
           model:
           {

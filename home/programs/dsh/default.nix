@@ -82,13 +82,16 @@ let
         anthropic.apiKeyEnv = "ANTHROPIC_API_KEY";
       }
       // lib.optionalAttrs localLlm.enable {
-        # Gufo and llama-server ignore auth, but pi-ai needs a key or an
-        # Authorization header.
+        # Read here rather than through the dsh() env below, so dsh-web gets it
+        # too. The file is missing when dsh's build boots the profiles, and an
+        # error would fail that.
         local = {
           displayName = "Local";
           api = "openai-completions";
           baseURL = "${localLlm.server.url}/v1";
-          headers.Authorization = "Bearer unused";
+          headers.Authorization.__jsExpr = ''
+            ((fs, file) => 'Bearer ' + (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : ""))(
+              process.getBuiltinModule('node:fs'), ${builtins.toJSON localLlm.server.apiKeyFile})'';
           # Thinking on by default, as in pi ("high" is Qwen4's xhigh).
           reasoning = "high";
           models = map (model: {
