@@ -79,7 +79,9 @@ let
 
   # plasma-apply-colorscheme skips a scheme that is already set, so the name
   # changes with the colours to get edits to theme.nix applied.
-  colorSchemeName = "VimDarkHard-${builtins.substring 0 8 (builtins.hashString "sha256" colorScheme)}";
+  colorSchemeName = "VimDarkHard-${
+    builtins.substring 0 8 (builtins.hashString "sha256" colorScheme)
+  }";
 
   gruvboxPlasma = pkgs.fetchgit {
     url = "https://www.opencode.net/adhe/gruvboxplasma.git";
