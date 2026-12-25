@@ -36,6 +36,7 @@ in
             {
               name = server.loadedId;
               display_name = "Loaded model";
+              capabilities.images = true;
               max_tokens = lib.foldl' lib.min (builtins.head server.models).contextWindow (
                 map (m: m.contextWindow) server.models
               );
