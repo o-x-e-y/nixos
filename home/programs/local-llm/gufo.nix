@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gufo";
-  version = "0.44.0";
+  version = "0.45.0";
 
   # Gufo's flake needs its own binary cache or a long ROCm build. The release
   # archive bundles every library, glibc included.
   src = fetchurl {
     url = "https://github.com/gufo-org/gufo/releases/download/v${finalAttrs.version}/gufo-v${finalAttrs.version}-linux-x86_64.tar.gz";
-    hash = "sha256-wTaHQF1+/t4e1/i3eZXBk4MZIyvz9+2YffkGlaye7Lw=";
+    hash = "sha256-CYOzaEUrPAWbgpr2aiYZaLuORIixGUShZZki2DAQjAs=";
   };
 
   installPhase = ''
