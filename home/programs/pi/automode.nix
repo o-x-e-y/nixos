@@ -116,6 +116,10 @@
   credentialPaths = [
     "~/.config/sops"
     "/run/secrets"
+    "~/.claude/.credentials.json"
+    "~/.dsh/.credentials.yaml"
+    "~/.pi/agent/auth.json"
+    "~/.pi/agent/mcp-auth.json"
   ];
   decider = [ "llm" ];
   # These lists replace Claude Code's 25k-token rule book. They state the harm,
