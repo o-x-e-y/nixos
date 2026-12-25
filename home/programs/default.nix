@@ -18,6 +18,7 @@
     ./konsole
     ./ledger
     ./libreoffice
+    ./local-llm
     ./mimeapps
     ./minecraft
     ./okular

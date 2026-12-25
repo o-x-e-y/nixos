@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   osConfig,
   pkgs,
@@ -9,170 +8,57 @@
 let
   cfg = config.apps.pi;
 
-  # Pinned past Qwen4 support (ggml-org/llama.cpp#33626, merged 2026-12-03),
-  # which nixpkgs' build 12977 may or may not include.
-  llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
-    version = "b13056";
-    src = pkgs.fetchFromGitHub {
-      owner = "ggml-org";
-      repo = "llama.cpp";
-      tag = "b13056";
-      hash = "sha256-lE/w4gO6np/FBDVaSpweU2KAUsB+mnbMJX4Kbk7MJbo=";
-    };
-    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
-    cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
-  });
+  llm-server = config.apps.local-llm.server;
 
-  gufo = pkgs.callPackage ./gufo.nix { };
-
-  # The release archive has no SDK to build an extension with, so this is
-  # upstream's flake build.
-  gufoMuse =
-    inputs.muse-glimmer.inputs.gufo.lib.${pkgs.stdenv.hostPlatform.system}.withExtensionModules
-      { extensions = [ inputs.muse-glimmer ]; };
-
-  qwen4Dir = "${config.home.homeDirectory}/models/Qwen4-35B-A3B-UD-Q4_K_XL";
-  museDir = "${config.home.homeDirectory}/models/Muse-Glimmer-1.5-30B-INT4";
-
-  models = {
-    minicpm5 = {
-      engine = "llama-server";
-      name = "MiniCPM5 15B-A2.5B";
-      file = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
-      flags = [
-        "--temp 1.0"
-        "--top-p 0.95"
-        "--min-p 0"
-      ];
-      contextWindow = 65536;
-    };
-    qwen4 = {
-      engine = "gufo";
-      name = "Qwen4 35B-A3B";
-      # Gufo loads the second part of a split GGUF by itself. It runs Qwen4 as
-      # Q4 or Q8, not Q5, and needs the BF16 image projector.
-      file = "${qwen4Dir}/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
-      mmproj = "${qwen4Dir}/mmproj-BF16.gguf";
-      flags = [
-        "--speculative dflash2"
-        "--dflash-model ${qwen4Dir}/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
-        "--temperature 1.0"
-        "--top-p 0.95"
-        "--top-k 20"
-        "--min-p 0"
-      ];
-      contextWindow = 196608;
-      thinkingLevel = "high";
-      # pi only switches thinking on or off for this template, so each level
-      # names one of Qwen4's efforts (off, low, high, xhigh) itself. The flags
-      # above are Qwen's thinking settings; without thinking it wants these.
-      piModel.samplingParamsByThinkingLevel =
-        let
-          effort = e: {
-            chat_template_kwargs = {
-              enable_thinking = true;
-              preserve_thinking = true;
-              reasoning_effort = e;
+  # How pi sets thinking on each of apps.local-llm's models.
+  thinkingFor =
+    id:
+    {
+      qwen4 = {
+        defaultLevel = "high";
+        # pi only switches thinking on or off for this template, so each level
+        # names one of Qwen4's efforts (off, low, high, xhigh) itself. The
+        # server's flags are Qwen's thinking settings; without thinking it wants
+        # these.
+        model.samplingParamsByThinkingLevel =
+          let
+            effort = e: {
+              chat_template_kwargs = {
+                enable_thinking = true;
+                preserve_thinking = true;
+                reasoning_effort = e;
+              };
             };
+          in
+          {
+            off = {
+              temperature = 0.7;
+              top_p = 0.8;
+              top_k = 20;
+              min_p = 0;
+              presence_penalty = 1.5;
+            };
+            minimal = effort "low";
+            low = effort "low";
+            medium = effort "high";
+            high = effort "xhigh";
           };
-        in
-        {
-          off = {
-            temperature = 0.7;
-            top_p = 0.8;
-            top_k = 20;
-            min_p = 0;
-            presence_penalty = 1.5;
+      };
+      muse-glimmer = {
+        defaultLevel = "high";
+        model = {
+          compat.thinkingFormat = "openai";
+          thinkingLevelMap = {
+            # pi sends nothing for off by default, which Glimmer takes as xhigh.
+            off = "none";
+            minimal = null;
+            xhigh = "xhigh";
           };
-          minimal = effort "low";
-          low = effort "low";
-          medium = effort "high";
-          high = effort "xhigh";
-        };
-    };
-    muse-glimmer = {
-      engine = "gufo";
-      package = gufoMuse;
-      name = "Muse Glimmer 1.5 30B";
-      # Meta's INT4 directories; the first one includes the image encoder.
-      file = museDir;
-      flags = [
-        "--speculative dflash2"
-        "--dflash-model ${museDir}-assistant"
-        # For clients that send no effort, such as Zed; the default is xhigh.
-        "--reasoning-effort low"
-      ];
-      contextWindow = 262144;
-      thinkingLevel = "high";
-      piModel = {
-        input = [
-          "text"
-          "image"
-        ];
-        compat.thinkingFormat = "openai";
-        thinkingLevelMap = {
-          # pi sends nothing for off by default, which Glimmer takes as xhigh.
-          off = "none";
-          minimal = null;
-          xhigh = "xhigh";
         };
       };
-    };
-  };
-  local = models.${cfg.localModel};
-  port = 9318;
-
-  serverCommand = {
-    llama-server = lib.concatStringsSep " " (
-      [
-        (lib.getExe' llama-cpp "llama-server")
-        "--model ${lib.escapeShellArg local.file}"
-        "--alias ${cfg.model.id}"
-        "--host 127.0.0.1"
-        "--port ${toString port}"
-        "--n-gpu-layers 99"
-        "--flash-attn on"
-        # A subagent gets its own slot in one shared KV pool. When it
-        # runs, the waiting session's slot is saved to the RAM prompt cache and
-        # cleared, then restored afterwards; 2 GiB holds one full window.
-        "--ctx-size ${toString local.contextWindow}"
-        "--parallel 2"
-        "--sleep-idle-seconds 600"
-        "--kv-unified"
-        "--cache-ram 2048"
-      ]
-      ++ local.flags
-    );
-    # Gufo keeps the model in memory for as long as it runs, so llama-swap
-    # starts it on the first request and stops it after ten idle minutes.
-    gufo = "${lib.getExe pkgs.llama-swap} --listen 127.0.0.1:${toString port} --config ${llamaSwapConfig}";
-  };
-
-  llamaSwapConfig = (pkgs.formats.yaml { }).generate "llama-swap.yaml" {
-    # Would keep requests and replies readable in its web UI.
-    captureBuffer = 0;
-    models.${cfg.model.id} = {
-      cmd = lib.concatStringsSep " " (
-        [
-          "${lib.getExe (local.package or gufo)} serve --host 127.0.0.1 --port \${PORT}"
-          # One session for the main agent and one for a subagent.
-          "--sessions 2"
-          "llm"
-          "--model ${local.file}"
-        ]
-        ++ lib.optional (local ? mmproj) "--mmproj ${local.mmproj}"
-        ++ [
-          "--served-model-name ${cfg.model.id}"
-          "--context ${toString local.contextWindow}"
-          # Enough for one full window; the default takes half of the free RAM.
-          "--cache-ram-bytes ${toString (5 * 1024 * 1024 * 1024)}"
-        ]
-        ++ local.flags
-      );
-      checkEndpoint = "/ready";
-      ttl = 600;
-    };
-  };
+    }
+    .${id} or { };
+  defaultThinking = thinkingFor llm-server.defaultId;
 
   context = import ../claude-code/context.nix { inherit lib; };
 
@@ -384,13 +270,13 @@ let
           ;;
       esac
 
-      health=http://127.0.0.1:${toString port}/health
+      health=${llm-server.url}/health
       for _ in $(seq 120); do
         curl -sf "$health" >/dev/null && break
         sleep 0.5
       done
       if ! curl -sf "$health" >/dev/null; then
-        echo "${local.engine} is not up; see journalctl --user -u ${local.engine}" >&2
+        echo "${llm-server.engine} is not up; see journalctl --user -u ${llm-server.engine}" >&2
         exit 1
       fi
       exec ${lib.getExe pkgs.pi-coding-agent} --exclude-tools 'mcp__gcal__*' "$@"
@@ -414,32 +300,19 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable pi, a minimal coding harness, with a local model server";
-    };
-    localModel = lib.mkOption {
-      type = lib.types.enum (builtins.attrNames models);
-      default = "minicpm5";
-      description = "The model to run locally. Qwen4 needs up to 42 GB of GPU memory, more than the T14 has.";
-    };
-    model = lib.mkOption {
-      type = lib.types.attrs;
-      readOnly = true;
-      default = {
-        baseUrl = "http://127.0.0.1:${toString port}/v1";
-        id = cfg.localModel;
-        inherit (local) name;
-        inherit (local) contextWindow;
-      };
-      description = "The local model's OpenAI-compatible endpoint, for other programs";
+      description = "Enable pi, a minimal coding harness, on the local model";
     };
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [
-      llama-cpp
-      llm
-    ]
-    ++ lib.optional (local.engine == "gufo") (local.package or gufo);
+    assertions = [
+      {
+        assertion = config.apps.local-llm.enable;
+        message = "apps.pi runs on the local model, so it needs apps.local-llm.enable.";
+      }
+    ];
+
+    home.packages = [ llm ];
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
     home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
@@ -456,19 +329,10 @@ in
       workflowsEnabled = false;
       schedulingEnabled = false;
     };
-    home.file.".pi/agent/extensions/pi-automode-classifier/config.json".text =
-      let
-        automode = import ./automode.nix;
-      in
-      builtins.toJSON (
-        automode
-        // {
-          llm = automode.llm // {
-            provider = local.engine;
-            model = cfg.model.id;
-          };
-        }
-      );
+    # It names no model, so the session's own decides and none gets unloaded.
+    home.file.".pi/agent/extensions/pi-automode-classifier/config.json".text = builtins.toJSON (
+      import ./automode.nix
+    );
     home.file.".pi/agent/themes/nixos.json".source =
       (pkgs.formats.json { }).generate "pi-theme.json"
         piTheme;
@@ -495,21 +359,6 @@ in
       };
     };
 
-    systemd.user.services.${local.engine} = {
-      Unit.Description = "${local.engine} for ${local.name}";
-      Install.WantedBy = [ "default.target" ];
-      Service.Restart = "on-failure";
-      Service.ExecStart = serverCommand.${local.engine};
-      # Units ordered after this one wait until the server answers.
-      Service.ExecStartPost = pkgs.writeShellScript "${local.engine}-ready" ''
-        until ${lib.getExe pkgs.curl} -sf http://127.0.0.1:${toString port}/health >/dev/null; do
-          kill -0 "$MAINPID" 2>/dev/null || exit 1
-          sleep 0.5
-        done
-      '';
-      Service.TimeoutStartSec = 120;
-    };
-
     programs.pi-coding-agent = {
       enable = true;
       package = pi;
@@ -532,10 +381,12 @@ in
         }
       );
       settings =
-        lib.optionalAttrs (local ? thinkingLevel) { defaultThinkingLevel = local.thinkingLevel; }
+        lib.optionalAttrs (defaultThinking ? defaultLevel) {
+          defaultThinkingLevel = defaultThinking.defaultLevel;
+        }
         // {
-          defaultProvider = local.engine;
-          defaultModel = cfg.model.id;
+          defaultProvider = llm-server.engine;
+          defaultModel = llm-server.defaultId;
           theme = "nixos";
           # Extensions run inside pi with the user's full permissions, and
           # pi-automode-classifier only gates the model's tool calls, not extensions.
@@ -572,27 +423,25 @@ in
         "app.thinking.save" = [ "alt+s" ];
         "app.session.toggleSort" = [ "alt+s" ];
       };
-      models.providers.${local.engine} = {
-        baseUrl = "http://127.0.0.1:${toString port}/v1";
+      models.providers.${llm-server.engine} = {
+        baseUrl = "${llm-server.url}/v1";
         api = "openai-completions";
         apiKey = "none";
-        models = [
-          (
-            {
-              inherit (cfg.model) id name;
-              reasoning = true;
-              inherit (local) contextWindow;
-              compat.thinkingFormat = "qwen-chat-template";
-            }
-            // lib.optionalAttrs (local ? mmproj) {
-              input = [
-                "text"
-                "image"
-              ];
-            }
-            // local.piModel or { }
-          )
-        ];
+        models = map (
+          model:
+          {
+            inherit (model) id name contextWindow;
+            reasoning = true;
+            compat.thinkingFormat = "qwen-chat-template";
+          }
+          // lib.optionalAttrs model.images {
+            input = [
+              "text"
+              "image"
+            ];
+          }
+          // (thinkingFor model.id).model or { }
+        ) llm-server.models;
       };
     };
   };

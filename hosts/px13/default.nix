@@ -7,10 +7,10 @@
 
   networking.hostName = "px13";
 
-  home-manager.sharedModules = [ { apps.pi.localModel = "qwen4"; } ];
+  home-manager.sharedModules = [ { apps.local-llm.models = [ "qwen4" ]; } ];
 
-  # For localModel = "muse-glimmer": without this cache its Gufo is a ROCm source
-  # build. Rebuild once with the cache before switching to that model.
+  # For the muse-glimmer model: without this cache its Gufo is a ROCm source
+  # build. Rebuild once with the cache before adding that model.
   nix.settings.extra-substituters = [ "https://gufo.cachix.org" ];
   nix.settings.extra-trusted-public-keys = [
     "gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE="

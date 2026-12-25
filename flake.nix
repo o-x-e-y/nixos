@@ -196,7 +196,7 @@
     {
       # For nix-update, which finds a package through the flake's outputs.
       packages.x86_64-linux.gufo =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./home/programs/pi/gufo.nix
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./home/programs/local-llm/gufo.nix
           { };
 
       nixosConfigurations.px13 = mkLaptop ./hosts/px13;

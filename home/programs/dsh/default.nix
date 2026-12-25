@@ -48,6 +48,52 @@ let
   # pnpmDeps hash. Overriding `src` alone silently reuses upstream's pnpmDeps
   # FOD, whose name and hash don't change, and pnpm dies offline.
 
+  # The VPS imports dsh without the local-llm module.
+  localLlm = config.apps.local-llm or { enable = false; };
+
+  # How dsh sets thinking on each of apps.local-llm's models.
+  localThinking = {
+    minicpm5 = {
+      reasoningEfforts = {
+        off = null;
+        high = "high";
+      };
+      compat.thinkingFormat = "qwen-chat-template";
+    };
+    # qwen-chat-template only toggles thinking, so use the generic template
+    # form to pass Qwen4's own effort names.
+    qwen4 = {
+      reasoningEfforts = {
+        off = null;
+        low = "low";
+        medium = "high";
+        high = "xhigh";
+      };
+      compat = {
+        thinkingFormat = "chat-template";
+        chatTemplateKwargs = {
+          enable_thinking."$var" = "thinking.enabled";
+          preserve_thinking = true;
+          reasoning_effort = {
+            "$var" = "thinking.effort";
+            omitWhenOff = true;
+          };
+        };
+      };
+    };
+    muse-glimmer = {
+      reasoningEfforts = {
+        # Sent as an effort: without one, Glimmer thinks at its server's default.
+        off = "none";
+        low = "low";
+        medium = "medium";
+        high = "high";
+        xhigh = "xhigh";
+      };
+      compat.thinkingFormat = "openai";
+    };
+  };
+
   # `{ __jsExpr = ...; }` stands in for a `!!js` tag, which writeYAML can't
   # emit; dsh evaluates both the same way.
   #
@@ -77,52 +123,30 @@ let
       id = "llm-pi-ai";
       config.providers = {
         anthropic.apiKeyEnv = "ANTHROPIC_API_KEY";
-        # The Gufo server home/programs/pi/default.nix runs (port 9318,
-        # Qwen4 35B-A3B). It ignores auth, but pi-ai needs a key or an
+      }
+      // lib.optionalAttrs localLlm.enable {
+        # Gufo and llama-server ignore auth, but pi-ai needs a key or an
         # Authorization header.
-        gufo = {
-          displayName = "Qwen Local (Gufo)";
+        ${localLlm.server.engine} = {
+          displayName = "Local (${localLlm.server.engine})";
           api = "openai-completions";
-          baseURL = "http://127.0.0.1:9318/v1";
+          baseURL = "${localLlm.server.url}/v1";
           headers.Authorization = "Bearer unused";
           # Thinking on by default, as in pi ("high" is Qwen4's xhigh).
           reasoning = "high";
-          models = [
-            {
-              id = "qwen4";
-              name = "Qwen4 35B-A3B";
-              contextWindow = 196608;
-              # Leave room in the 196k window for the prompt: DSH sends this
-              # as max_tokens.
-              maxTokens = 32768;
-              input = [
-                "text"
-                "image"
-              ];
-              # qwen-chat-template only toggles thinking, so use the generic
-              # template form to pass Qwen4's own effort names.
-              reasoningEfforts = {
-                off = null;
-                low = "low";
-                medium = "high";
-                high = "xhigh";
-              };
-              compat = {
-                thinkingFormat = "chat-template";
-                chatTemplateKwargs = {
-                  enable_thinking."$var" = "thinking.enabled";
-                  preserve_thinking = true;
-                  reasoning_effort = {
-                    "$var" = "thinking.effort";
-                    omitWhenOff = true;
-                  };
-                };
-                maxTokensField = "max_tokens";
-                supportsUsageInStreaming = true;
-                supportsDeveloperRole = false;
-              };
-            }
-          ];
+          models = map (model: {
+            inherit (model) id name contextWindow;
+            # Leave room in the window for the prompt: DSH sends this as
+            # max_tokens.
+            maxTokens = 32768;
+            input = [ "text" ] ++ lib.optional model.images "image";
+            inherit (localThinking.${model.id}) reasoningEfforts;
+            compat = localThinking.${model.id}.compat // {
+              maxTokensField = "max_tokens";
+              supportsUsageInStreaming = true;
+              supportsDeveloperRole = false;
+            };
+          }) localLlm.server.models;
         };
       };
     }

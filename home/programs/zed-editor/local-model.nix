@@ -1,16 +1,16 @@
 { config, lib, ... }:
 let
   cfg = config.apps.zed-editor;
-  pi = config.apps.pi;
+  inherit (config.apps) local-llm;
   model = {
     provider = "llama.cpp";
-    model = pi.model.id;
+    model = local-llm.server.loadedId;
   };
 in
 {
-  config = lib.mkIf (cfg.enable && cfg.useSettings && pi.enable) {
+  config = lib.mkIf (cfg.enable && cfg.useSettings && local-llm.enable) {
     programs.zed-editor.userSettings = {
-      language_models."llama.cpp".api_url = lib.removeSuffix "/v1" pi.model.baseUrl;
+      language_models."llama.cpp".api_url = local-llm.server.url;
       agent = {
         commit_message_model = model;
         inline_assistant_model = model;
