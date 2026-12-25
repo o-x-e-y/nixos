@@ -286,7 +286,10 @@ this skill ── what outlasts the block: the rules, the rider, the kit, the me
   downstream.** `work` holds one value per placed day, copied from ESS Shifts:
   `"free"`, `"not rostered yet"`, `"HH:MM–HH:MM"` (local time; see below for reading ESS times),
   `"Fontys 09:30–15:00"`, `"Fontys + HH:MM–HH:MM"`, or a trailing `"(no bike)"` for a
-  shift reached by bus or car. Its first and last dates are `fuel.py`'s default range.
+  shift reached by bus or car. The rare day with two shifts is
+  `"10:00–12:00 + 18:00–23:00"`: both count as hours, but the commute only once, so a
+  ride home in between goes in `EXTRA_COMMUTES` in `fuel.py`. The first and last
+  dates in `work` are `fuel.py`'s default range.
 - `review/` — `log.json` holds only the two things an API cannot know: what was
   prescribed and the one-clause verdict. Everything objective is pulled.
   `review/audit-2026-09-23/` is the blind re-analysis behind every *23 Sep 2026*
