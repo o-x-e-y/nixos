@@ -7,7 +7,14 @@
 
   networking.hostName = "px13";
 
-  home-manager.sharedModules = [ { apps.local-llm.models = [ "qwen4" ]; } ];
+  home-manager.sharedModules = [
+    {
+      apps.local-llm.models = [
+        "qwen4"
+        "muse-glimmer"
+      ];
+    }
+  ];
 
   # For the muse-glimmer model: without this cache its Gufo is a ROCm source
   # build. Rebuild once with the cache before adding that model.
