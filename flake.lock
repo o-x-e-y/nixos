@@ -30,17 +30,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798327609,
-        "narHash": "sha256-jzynKDLuC/nMsQaQ4qyUPaXUnImUq94urJQ3yfAWcvM=",
-        "ref": "refs/heads/main",
-        "rev": "3d050743b1e5164096ce71b2f2b17521ef9ea026",
-        "revCount": 1,
-        "type": "git",
-        "url": "file:///home/oxey/Repos/bank-cli"
+        "lastModified": 1798328344,
+        "narHash": "sha256-2iNpTjmIIIqGlsQ/koSnniQ/8RTvrp7DIofieDwP0wY=",
+        "owner": "o-x-e-y",
+        "repo": "bank-cli",
+        "rev": "50dab0634472b3b4192f4c7e14fd58b3364553df",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "file:///home/oxey/Repos/bank-cli"
+        "owner": "o-x-e-y",
+        "repo": "bank-cli",
+        "type": "github"
       }
     },
     "bun2nix": {

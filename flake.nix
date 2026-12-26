@@ -52,10 +52,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Local until it has a remote. Commits there only arrive here after
-    # `nix flake update bank-cli`.
     bank-cli = {
-      url = "git+file:///home/oxey/Repos/bank-cli";
+      url = "github:o-x-e-y/bank-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
