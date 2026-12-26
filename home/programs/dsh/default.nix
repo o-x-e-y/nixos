@@ -40,8 +40,6 @@ let
       ]
   );
 
-  dsh-usage = pkgs.callPackage ./usage.nix { inherit (pkgs) dsh; };
-
   context = import ../claude-code/context.nix { inherit lib; };
 
   # To pin a bundle ahead of upstream, copy its package.nix and state the
@@ -51,9 +49,6 @@ let
   # The VPS imports dsh without the local-llm module.
   localLlm = config.apps.local-llm or { enable = false; };
 
-  # `{ __jsExpr = ...; }` stands in for a `!!js` tag, which writeYAML can't
-  # emit; dsh evaluates both the same way.
-  #
   # A patch REPLACES the targeted row's whole `config`, so any row touched here
   # restates every key it means to keep.
   cordisPatch = [
@@ -67,7 +62,6 @@ let
       id = "tool-skill";
       disabled = false;
     }
-    # The tui bundle turns this off (dsh-tui/cordis.patch.yml:56).
     {
       id = "agent-instructions";
       disabled = false;
@@ -133,54 +127,6 @@ let
       ];
     }
   ];
-  # The TUI profile always carries a web host. `port: 0` keeps a second TUI or
-  # the dsh-web unit from hitting EADDRINUSE on 3080. Not in cordisPatch
-  # because headless has no webserver row, and patching a missing row warns.
-  tuiPatch = [
-    {
-      id = "webserver";
-      config = {
-        host.__jsExpr = "ctx.webStartup.host ?? '127.0.0.1'";
-        port.__jsExpr = "ctx.webStartup.port ?? 0";
-        compression = "gzip";
-        compressionLevel = 1;
-        compressionThresholdBytes = 1024;
-      };
-    }
-    # A foreground run inherits BROWSER, so every TUI launch opened a tab.
-    # printUrl must stay true: dshBundleCheckHook greps the boot log for the
-    # `dsh web: <url>` line it prints.
-    {
-      id = "web-runtime";
-      config = {
-        openBrowser = false;
-        printUrl = true;
-        surfaceContext = true;
-        trustedHosts.__jsExpr = "ctx.webStartup.trustedHosts";
-      };
-    }
-  ];
-
-  # dsh-TUI's peerDependencies stop before this kernel, so dsh refuses to load
-  # it, though mk-dsh-bundle builds it against this exact kernel. A grant only
-  # matches an exact pair, so both versions are interpolated and a bump
-  # re-grants. Keys are npm names, not Nix attribute names.
-  bundleVersionExemptions = {
-    nix-tui = {
-      "@deepseek-harness-tui/dsh-tui" = pkgs.dsh.bundles.tui.version;
-    };
-  };
-
-  exemptionFile =
-    grants:
-    pkgs.writeText "dsh-version-exemptions.json" (
-      builtins.toJSON (
-        lib.mapAttrs' (
-          name: version: lib.nameValuePair "${name}@${version}" [ pkgs.dsh.dsh.version ]
-        ) grants
-      )
-    );
-
 in
 {
   options.apps.dsh = {
@@ -234,15 +180,6 @@ in
       patch = cordisPatch;
 
       profiles = {
-        tui = {
-          bundles = [
-            pkgs.dsh.bundles.tui
-            pkgs.dsh.bundles.mneme
-            pkgs.dsh.bundles.context
-            dsh-usage
-          ];
-          patch = tuiPatch;
-        };
         web = {
           bundles = [
             pkgs.dsh.bundles.web-app
@@ -307,24 +244,6 @@ in
           $DRY_RUN_CMD install -m 0644 ${settingsFile} "$dsh_settings"
         fi
       ''
-    );
-
-    # After "dsh", which creates the profile directories: the seeder won't
-    # adopt one created here. An unparseable file is replaced, since dsh reads
-    # it as granting nothing anyway.
-    home.activation.dshBundleExemptions = lib.hm.dag.entryAfter [ "writeBoundary" "dsh" ] (
-      lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (profile: grants: ''
-          compat=${lib.escapeShellArg "${dshHome}/profiles/${profile}/compatibility.json"}
-          if [ -e "$compat" ] && $DRY_RUN_CMD ${yq} -e '.' "$compat" >/dev/null 2>&1; then
-            $DRY_RUN_CMD ${yq} eval-all --inplace \
-              'select(fileIndex == 0) + select(fileIndex == 1)' \
-              "$compat" ${exemptionFile grants}
-          else
-            $DRY_RUN_CMD install -m 0644 ${exemptionFile grants} "$compat"
-          fi
-        '') bundleVersionExemptions
-      )
     );
   };
 }
