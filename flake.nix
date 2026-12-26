@@ -86,21 +86,16 @@
     {
       self,
       nixpkgs,
-      plasma-manager,
       home-manager,
-      zed-extensions,
       nix-flatpak,
       sops-nix,
-      oxeylyzer,
       pathe-cli,
       ortec-mcp,
       route-cli,
       weather-cli,
       canvas-cli,
       deepseek-harness,
-      llm-agents,
       disko,
-      rusty-teams,
       ...
     }@inputs:
     let
@@ -164,64 +159,6 @@
           host
           ./hosts/default/configuration.nix
           ./hosts/default/wheelwizard-override.nix
-
-          {
-            wheelwizardOverride = {
-              enable = true;
-              version = "2.6.2";
-              hash = "sha256-FAPl0ZcFYgk4VR6EUROQlc6ZcJNCH+K4xYPzvhI3k2E=";
-
-              dolphin = {
-                version = "2609a";
-                hash = "sha256-0yQVW7Q3EKqfGihVA9I8Ucs0Hn/QVGVXuZ8ePbCZ5TQ=";
-              };
-
-              wiicompiled = {
-                version = "0.2.34";
-                hash = "sha256-fOrUVcom55bQ8xK/TGvYA3w9a2Ob/uf48GMuI52Hcmg=";
-              };
-            };
-
-            nixpkgs.overlays = [
-              zed-extensions.overlays.default
-              oxeylyzer.overlays.default
-              rusty-teams.overlays.default
-              (final: _: {
-                claude-desktop =
-                  llm-agents.packages.${final.stdenv.hostPlatform.system}.claude-desktop.override
-                    (prev: {
-                      # The app's sandbox shows root-owned files as nobody's, and
-                      # ssh refuses such a config. Bind user-owned copies over them.
-                      buildFHSEnv =
-                        args:
-                        prev.buildFHSEnv (
-                          args
-                          // {
-                            extraPreBwrapCmds = args.extraPreBwrapCmds + ''
-                              ssh_config_args() {
-                                local dir="$XDG_RUNTIME_DIR/claude-desktop-ssh" n=0 i
-                                mkdir -p "$dir"
-                                for i in "$HOME/.ssh/config" $(sed -n 's/^Include //p' /etc/ssh/ssh_config); do
-                                  [ -f "$i" ] || continue
-                                  install -m 600 "$i" "$dir/$n"
-                                  echo --ro-bind "$dir/$n" "$(realpath "$i")"
-                                  n=$((n + 1))
-                                done
-                              }
-                            '';
-                            extraBwrapArgs = args.extraBwrapArgs ++ [ "$(ssh_config_args)" ];
-                          }
-                        );
-                    });
-              })
-            ];
-
-            home-manager.sharedModules = [
-              plasma-manager.homeModules.plasma-manager
-              zed-extensions.homeManagerModules.default
-            ];
-          }
-
           nix-flatpak.nixosModules.nix-flatpak
         ];
     in

@@ -6,6 +6,7 @@
 }:
 {
   imports = [
+    ./hardware-configuration.nix
     ./desktop.nix
     ./flatpak.nix
     ./fonts.nix
@@ -27,6 +28,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  networking.hostName = "nixos";
   networking.networkmanager.enable = true;
 
   home-manager = {
@@ -42,8 +44,6 @@
   };
 
   programs.firefox.enable = true;
-
-  services.openssh.enable = true;
 
   environment.systemPackages = with pkgs; [
     git
@@ -61,4 +61,6 @@
 
   # Leave at the release version of the first install; read the docs before changing.
   system.stateVersion = "24.11";
+
+  services.openssh.enable = true;
 }

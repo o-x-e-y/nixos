@@ -226,7 +226,7 @@ Three non-obvious workarounds, all commented in detail in the `.nix`:
 
 ## Bumping versions
 
-All three pins live in [`flake.nix`](../../flake.nix) under `wheelwizardOverride`:
+All three pins live in [`configuration.nix`](configuration.nix) under `wheelwizardOverride`:
 
 | Pin | Current | Source |
 |---|---|---|
