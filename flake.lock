@@ -30,11 +30,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798328344,
-        "narHash": "sha256-2iNpTjmIIIqGlsQ/koSnniQ/8RTvrp7DIofieDwP0wY=",
+        "lastModified": 1798329009,
+        "narHash": "sha256-uSn3sOkotYDLLHfrGEf15WYtPUH0GY/BzlvsUl+30JY=",
         "owner": "o-x-e-y",
         "repo": "bank-cli",
-        "rev": "50dab0634472b3b4192f4c7e14fd58b3364553df",
+        "rev": "83f242ad9d983dc471a3730172276593dd6e4bdf",
         "type": "github"
       },
       "original": {

@@ -20,6 +20,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.bank-cli = {
       enable = true;
+      model = config.apps.local-llm.server.loadedId;
       timer = "08:00";
     };
   };
