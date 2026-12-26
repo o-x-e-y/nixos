@@ -83,8 +83,8 @@ let
           displayName = "Local";
           api = "openai-completions";
           baseURL = "${localLlm.server.url}/v1";
-          headers.Authorization.__jsExpr = ''
-            ((fs, file) => 'Bearer ' + (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : ""))(
+          headers.Authorization = ''
+            !!js ((fs, file) => 'Bearer ' + (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : ""))(
               process.getBuiltinModule('node:fs'), ${builtins.toJSON localLlm.server.apiKeyFile})'';
           # Thinking on by default, as in pi ("high" is Qwen4's xhigh).
           reasoning = "high";
@@ -118,8 +118,8 @@ let
             # An unset variable resolves to undefined and fails the whole
             # boot; `?? ''` turns it into an auth failure on this server.
             env = {
-              CRONOMETER_USERNAME.__jsExpr = "process.env.CRONOMETER_USERNAME ?? ''";
-              CRONOMETER_PASSWORD.__jsExpr = "process.env.CRONOMETER_PASSWORD ?? ''";
+              CRONOMETER_USERNAME = "!!js process.env.CRONOMETER_USERNAME ?? ''";
+              CRONOMETER_PASSWORD = "!!js process.env.CRONOMETER_PASSWORD ?? ''";
             }
             // cronometer.env;
           };
