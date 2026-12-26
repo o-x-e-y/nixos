@@ -14,7 +14,7 @@
 
   modules.actual.enable = true;
 
-  sops.secrets = lib.genAttrs [ "bank-key" "bank-app-id" ] (_: {
+  sops.secrets = lib.genAttrs [ "bank-key" "bank-app-id" "actual-api-key" ] (_: {
     owner = config.mainUser.username;
   });
 
