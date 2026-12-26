@@ -32,16 +32,34 @@ in
         # router and retries an event stream llama-swap doesn't have.
         language_models.openai_compatible.${provider} = {
           api_url = "${server.url}/v1";
-          available_models = [
-            {
-              name = server.loadedId;
-              display_name = "Loaded model";
-              capabilities.images = true;
-              max_tokens = lib.foldl' lib.min (builtins.head server.models).contextWindow (
-                map (m: m.contextWindow) server.models
+          # This provider doesn't ask the server for its models.
+          available_models =
+            map
+              (m: {
+                name = m.id;
+                display_name = m.name;
+                max_tokens = m.contextWindow;
+                # Zed rejects the whole settings file unless all four are set.
+                capabilities = {
+                  tools = true;
+                  inherit (m) images;
+                  parallel_tool_calls = false;
+                  prompt_cache_key = false;
+                };
+              })
+              (
+                [
+                  {
+                    id = server.loadedId;
+                    name = "Loaded model";
+                    contextWindow = lib.foldl' lib.min server.default.contextWindow (
+                      map (m: m.contextWindow) server.models
+                    );
+                    images = lib.all (m: m.images) server.models;
+                  }
+                ]
+                ++ server.models
               );
-            }
-          ];
         };
         agent = {
           commit_message_model = model;
