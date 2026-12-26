@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -8,6 +13,10 @@
   networking.hostName = "px13";
 
   modules.actual.enable = true;
+
+  sops.secrets = lib.genAttrs [ "bank-key" "bank-app-id" ] (_: {
+    owner = config.mainUser.username;
+  });
 
   home-manager.sharedModules = [
     {
