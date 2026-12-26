@@ -7,6 +7,8 @@
 
   networking.hostName = "px13";
 
+  modules.actual.enable = true;
+
   home-manager.sharedModules = [
     {
       apps.local-llm.models = [
