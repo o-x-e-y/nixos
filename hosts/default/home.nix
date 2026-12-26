@@ -28,6 +28,7 @@
     spotify
     teams-for-linux
     rusty-teams
+    claude-desktop
     gimp3
     ungoogled-chromium
     mesen

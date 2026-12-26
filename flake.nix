@@ -69,6 +69,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Its nixpkgs doesn't follow ours: upstream only tests against its own pin.
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     # Pins the Gufo it was tested with. Its nixpkgs doesn't follow ours, because
     # that build isn't in Gufo's cache.
     muse-glimmer.url = "github:franzmoca/muse-glimmer-gufo-extension/v0.6.0";
@@ -95,6 +98,7 @@
       weather-cli,
       canvas-cli,
       deepseek-harness,
+      llm-agents,
       disko,
       rusty-teams,
       ...
@@ -182,6 +186,9 @@
               zed-extensions.overlays.default
               oxeylyzer.overlays.default
               rusty-teams.overlays.default
+              (final: _: {
+                inherit (llm-agents.packages.${final.stdenv.hostPlatform.system}) claude-desktop;
+              })
             ];
 
             home-manager.sharedModules = [
