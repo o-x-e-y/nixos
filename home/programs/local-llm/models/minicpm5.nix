@@ -1,6 +1,7 @@
 { config, ... }:
 {
   name = "MiniCPM5 15B-A2.5B";
+  maker = "OpenBMB (MiniCPM)";
   engine = "llama-server";
   file = "${config.home.homeDirectory}/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf";
   flags = [

@@ -4,6 +4,7 @@ let
 in
 {
   name = "Qwen4 35B-A3B";
+  maker = "Alibaba (Qwen)";
   engine = "gufo";
   # Gufo loads the second part of a split GGUF by itself. It runs Qwen4 as
   # Q4 or Q8, not Q5, and needs the BF16 image projector.

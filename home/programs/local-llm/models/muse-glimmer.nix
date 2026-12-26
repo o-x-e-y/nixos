@@ -9,6 +9,7 @@ let
 in
 {
   name = "Muse Glimmer 1.5 30B";
+  maker = "Meta (Muse)";
   engine = "gufo";
   # The release archive has no SDK to build an extension with, so this is
   # upstream's flake build.
