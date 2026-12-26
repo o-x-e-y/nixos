@@ -1,5 +1,6 @@
 {
   imports = [
+    ./bank-cli
     ./alacritty
     ./bash
     ./bat

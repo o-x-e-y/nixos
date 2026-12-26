@@ -52,6 +52,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Local until it has a remote. Commits there only arrive here after
+    # `nix flake update bank-cli`.
+    bank-cli = {
+      url = "git+file:///home/oxey/Repos/bank-cli";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     weather-cli = {
       url = "github:o-x-e-y/weather-cli";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -93,6 +100,7 @@
       ortec-mcp,
       route-cli,
       weather-cli,
+      bank-cli,
       canvas-cli,
       deepseek-harness,
       disko,
@@ -124,6 +132,7 @@
                 ortec-mcp.overlays.default
                 route-cli.overlays.default
                 weather-cli.overlays.default
+                bank-cli.overlays.default
                 canvas-cli.overlays.default
                 (final: _: {
                   # Upstream's cachix only holds dsh built from its own pinned
@@ -143,6 +152,7 @@
                 ortec-mcp.homeManagerModules.default
                 route-cli.homeManagerModules.default
                 weather-cli.homeManagerModules.default
+                bank-cli.homeManagerModules.default
                 canvas-cli.homeManagerModules.default
               ];
             }
