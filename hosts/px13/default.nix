@@ -10,8 +10,8 @@
   home-manager.sharedModules = [
     {
       apps.local-llm.models = [
-        "qwen4"
         "muse-glimmer"
+        "qwen4"
       ];
     }
   ];
