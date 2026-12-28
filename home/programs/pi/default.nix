@@ -88,8 +88,8 @@ in
     home.packages = [ llm ];
 
     home.file.".pi/agent/skills".source = pkgs.linkFarm "pi-skills" skills;
-    home.file.".pi/agent/extensions/exit.ts".source = ./exit.ts;
-    home.file.".pi/agent/extensions/cd.ts".source = ./cd.ts;
+    home.file.".pi/agent/extensions/exit.ts".source = ./extensions/exit.ts;
+    home.file.".pi/agent/extensions/cd.ts".source = ./extensions/cd.ts;
     home.file.".pi/agent/agents/calendar.md".text = agents.calendar;
     home.file.".pi/agent/agents/web.md".text = agents.web;
     # Agent files apply to every model, so all of them have to be up to it.
