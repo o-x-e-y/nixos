@@ -19,6 +19,7 @@ in
     "--min-p 0"
   ];
   contextWindow = 196608;
+  sessions = 2;
   images = true;
 
   pi = {

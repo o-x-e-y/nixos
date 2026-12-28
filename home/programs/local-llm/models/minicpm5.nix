@@ -10,6 +10,7 @@
     "--min-p 0"
   ];
   contextWindow = 65536;
+  sessions = 2;
   images = false;
 
   pi.model.compat.thinkingFormat = "qwen-chat-template";

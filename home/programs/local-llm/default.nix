@@ -51,7 +51,7 @@ let
           # runs, the waiting session's slot is saved to the RAM prompt cache and
           # cleared, then restored afterwards; 2 GiB holds one full window.
           "--ctx-size ${toString model.contextWindow}"
-          "--parallel 2"
+          "--parallel ${toString model.sessions}"
           "--kv-unified"
           "--cache-ram 2048"
         ]
@@ -63,8 +63,7 @@ let
       cmd = lib.concatStringsSep " " (
         [
           "${lib.getExe (model.package or gufo)} serve --host 127.0.0.1 --port \${PORT}"
-          # One session for the main agent and one for a subagent.
-          "--sessions 2"
+          "--sessions ${toString model.sessions}"
           "llm"
           "--model ${model.file}"
           "--served-model-name ${model.id}"

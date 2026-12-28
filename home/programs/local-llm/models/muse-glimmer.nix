@@ -25,6 +25,7 @@ in
     "--reasoning-effort low"
   ];
   contextWindow = 262144;
+  sessions = 3;
   images = true;
 
   pi = {
