@@ -190,6 +190,29 @@ let
           guessing.
       '';
 
+  # The package's own general-purpose agent loads every extension, which would
+  # give it the calendar tools. This one only keeps auto mode.
+  generalAgent =
+    agentFile
+      {
+        description = "Handles a self-contained job that would fill your context, such as answering a question that spans many files or making a well-defined change.";
+        color = "purple";
+        extensions = [ "pi-automode-classifier" ];
+        prompt_mode = "append";
+        run_in_background = false;
+        max_turns = 60;
+      }
+      ''
+        Another agent gave you this job. You can't ask it questions, and it only
+        sees your final message.
+
+        - Do only what was asked. If something blocks you, stop and say what.
+        - You can't start other agents. If you need the calendar or the web, say
+          what is missing.
+        - End with a short answer: what you found or changed, with file paths and
+          line numbers, and what you checked. Don't paste long output.
+      '';
+
   # pr-followup stays out: `gh pr review` posts to a team's repo. coach loads
   # 14.5k tokens.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
@@ -268,8 +291,13 @@ in
     home.file.".pi/agent/extensions/cd.ts".source = ./cd.ts;
     home.file.".pi/agent/agents/calendar.md".text = calendarAgent;
     home.file.".pi/agent/agents/web.md".text = webAgent;
-    # The model server has two slots: the main session's and one subagent's. An
-    # unknown agent type would otherwise fall back to one with every tool.
+    # Agent files apply to every model, so all of them have to be up to it.
+    home.file.".pi/agent/agents/general-purpose.md" = lib.mkIf (lib.all (
+      model: model.pi.generalAgent or false
+    ) llm-server.models) { text = generalAgent; };
+    # The model server has a slot for the main session and one for a subagent;
+    # a third, where a model has it, is for auto mode's checks. An unknown agent
+    # type would otherwise fall back to one with every tool.
     home.file.".pi/agent/subagents.json".text = builtins.toJSON {
       disableDefaultAgents = true;
       fallbackSubagent = "none";

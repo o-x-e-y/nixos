@@ -29,6 +29,7 @@ in
   images = true;
 
   pi = {
+    generalAgent = true;
     defaultLevel = "high";
     model = {
       compat.thinkingFormat = "openai";

@@ -23,6 +23,7 @@ in
   images = true;
 
   pi = {
+    generalAgent = true;
     defaultLevel = "high";
     model = {
       compat.thinkingFormat = "qwen-chat-template";
