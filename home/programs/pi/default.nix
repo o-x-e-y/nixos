@@ -190,8 +190,8 @@ let
           guessing.
       '';
 
-  # pr-followup stays out: `gh pr review` posts to a team's repo. coach and
-  # boxd load 14.5k and 5.5k tokens, too much of a 32k context window.
+  # pr-followup stays out: `gh pr review` posts to a team's repo. coach loads
+  # 14.5k tokens.
   skills = lib.mapAttrs (name: skill: "${skill.skills}/${name}") (
     removeAttrs
       (import ../claude-code/skills {
@@ -201,7 +201,6 @@ let
       [
         "pr-followup"
         "coach"
-        "boxd"
       ]
   );
 
