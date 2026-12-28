@@ -26,6 +26,7 @@
     ./ortec
     ./osu-lazer
     ./pathe
+    ./payday
     ./pi
     ./plasma
     ./route
