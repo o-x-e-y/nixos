@@ -119,7 +119,11 @@ in
 
         tui = "fullscreen";
         remoteControlAtStartup = true;
-        env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
+        env = {
+          CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
+          # Wrap wide code blocks, so they can be selected in one go
+          CLAUDE_CODE_HORIZONTAL_SCROLL = "0";
+        };
         cleanupPeriodDays = 180;
         autoContinueAtUsageLimit = true;
 
