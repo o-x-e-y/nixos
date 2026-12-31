@@ -105,7 +105,7 @@ in
       toolDescriptionMode = "compact";
       maxConcurrentForeground = 1;
       workflowsEnabled = false;
-      schedulingEnabled = false;
+      schedulingEnabled = true;
     };
     # It names no model, so the session's own decides and none gets unloaded.
     home.file.".pi/agent/extensions/pi-automode-classifier/config.json".text = builtins.toJSON (
