@@ -19,7 +19,14 @@
   ];
 
   modules = {
-    kanata.enable = true;
+    kanata = {
+      enable = true;
+      layouts = [
+        "gust"
+        "gust-adaptive"
+        "qwerty"
+      ];
+    };
     opentabletdriver.enable = true;
     searx.enable = true;
   };
