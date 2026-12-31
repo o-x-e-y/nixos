@@ -631,11 +631,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798637046,
-        "narHash": "sha256-7xhGxCE/O/vUh+o/QK7xIthKkADYd2MhZ3F7omhGI/Y=",
+        "lastModified": 1798709140,
+        "narHash": "sha256-dYweUORrlcm6bHhYoII1CxWCx/9SQKB6fJb4E+Gi2UM=",
         "owner": "o-x-e-y",
         "repo": "oxeylyzer",
-        "rev": "51af5fe4eb2948d0383dbee62dfc814c7a76f37b",
+        "rev": "bdbdc4c3fd6576edf321946107efae0a7fcf81e7",
         "type": "github"
       },
       "original": {
