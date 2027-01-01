@@ -609,11 +609,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796046661,
-        "narHash": "sha256-yME035ZKnDXkbJAhTCAhamFVr9cF/kYoyXfD1kg/rY4=",
+        "lastModified": 1798815671,
+        "narHash": "sha256-F8Gc7/svHht2QzkhsARVFam5WDeQthqXsdJnKssDiWk=",
         "owner": "o-x-e-y",
         "repo": "ortec-mcp",
-        "rev": "e26f40792f08f30d31948e787b557bf67cf98a4a",
+        "rev": "ae8823b765e5ab906e373097213383da9a48fbd7",
         "type": "github"
       },
       "original": {
