@@ -13,6 +13,19 @@
   networking.hostName = "px13";
 
   modules.actual.enable = true;
+  modules.backup = {
+    enable = true;
+    paths =
+      let
+        home = "/home/${config.mainUser.username}";
+      in
+      [
+        "/var/lib/actual"
+        "${home}/.local/share/bank-cli/bank.db"
+        "${home}/.config/bank-cli/categories.toml"
+        "${home}/.config/payday/settings.toml"
+      ];
+  };
 
   sops.secrets = lib.genAttrs [ "bank-key" "bank-app-id" "actual-api-key" ] (_: {
     owner = config.mainUser.username;
