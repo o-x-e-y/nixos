@@ -62,8 +62,12 @@ let
           cp -r "$bundle/workspace/$dir" "$workspace/$dir"
         done
         cp "$bundle/workspace/Launcher/local-build.sh" "$workspace/Launcher/local-build.sh"
-        cp "$bundle/workspace/.bundle-version" "$workspace/.bundle-version"
         chmod -R u+w "$workspace"
+        ${pkgs.patch}/bin/patch -p1 -d "$workspace" \
+          < ${../../home/programs/wiicompiled/input-bindings-assign-analog.patch}
+        # Last, so that a patch that stops applying fails every run instead
+        # of only the first.
+        cat "$bundle/workspace/.bundle-version" > "$workspace/.bundle-version"
       fi
 
       # Re-pointed on every run, exactly as AppRun does. CMake bakes
@@ -127,6 +131,7 @@ let
           --fuse-ld lld \
           --cmake ${toolchain}/bin/cmake \
           --ninja ${toolchain}/bin/ninja \
+          --native-prebuilt-dir "$workspace/native-prebuilt" \
           "$@"
         fix_desktop_entries
         ;;

@@ -13,7 +13,7 @@ to play* before removing anything.
 | Launched by | WheelWizard | `wiicompiled-retro-rewind` |
 | Retro Rewind | Applied at runtime via Riivolution | Statically compiled into a separate binary |
 | Game image | Any region | **PAL `RMCP01` only** |
-| Setup cost | None | ~9 min build, ~20 GB transient |
+| Setup cost | None | ~2 min build, ~4 GB workspace |
 | Extras | — | Unlocked framerate, any aspect ratio, high internal res |
 
 WiiCompiled is a *static recompilation*: your disc is translated to C++ and
@@ -157,7 +157,7 @@ accelerated, while the button mapped to drift did nothing at all.
 The fix is [`input-bindings-assign-analog.patch`](../../home/programs/wiicompiled/input-bindings-assign-analog.patch):
 one line in `Apply()`, `std::max(target, scaled)` → `target = scaled`, so an
 explicit binding replaces the default source instead of stacking on it. That
-patch is why the converter emits an expression for `Triggers/L` and `Triggers/R`
+patch, which `wiicompiled.nix` applies to the workspace, is why the converter emits an expression for `Triggers/L` and `Triggers/R`
 in addition to the plain key — the plain key stops the button synthesis, the
 expression takes over the analog. Both are needed. **This is the second thing
 worth upstreaming**, alongside the missing positional button names.
@@ -188,16 +188,13 @@ skipped by the runtime, and Wii Remotes with an extension never reach this layer
   `~/.config/WheelWizard` — `CT-MKWII` is the project's former name and the
   folder was never renamed. `config.json`, `RR.json`, `logs/` and `Mods/` are
   all in there.
-- **The installed game is currently built from upstream `main`, not the pinned
-  AppImage.** The input expression engine landed on 2026-09-05, hours after
-  v0.2.27 was cut, so the pinned release cannot bind a control to a trigger at
-  all. The binaries in `Install/` came from a local checkout staged at
-  `~/.local/share/WiiCompiled/workspace-main`, built with nixpkgs' clang against
-  v0.2.27's prebuilt aurora/Dawn (safe: the only aurora change on main is a GC
-  Pocket+ rumble fix). **When the next release lands, bump
-  the version in `wiicompiled.nix`, re-run `wiicompiled-setup install …`, and this
-  divergence disappears** — the dotfiles and the splice need no changes, since
-  the expression keys live in the same `[controller]` section.
+- **The disc files live outside the build workspace.** The game reads the extracted
+  disc (`dvd_root` in `Config.toml`), not the `.wbfs`. Here it was moved to
+  `~/.local/share/WiiCompiled/Game/DATA` so `workspace/` could be deleted. Running
+  `wiicompiled-setup install …` again recreates `workspace/`, extracts the disc into
+  it and points `dvd_root` back there.
+- **Don't pass `--force-clean-build` with `--download-retro-wfc-payload`.** It
+  deletes the payload it has just downloaded, and the build fails.
 - **Retro Rewind updates come from WheelWizard**, and WiiCompiled compiled a
   *snapshot* of `Code.pul`. After WheelWizard updates Retro Rewind, re-run
   `wiicompiled-setup install …` to pick it up; `check-products` will tell you
