@@ -90,6 +90,18 @@ let
     export LOCAL_LLM_API_KEY
     exec ${lib.getExe pkgs.llama-swap} --listen 127.0.0.1:${toString port} --config ${llamaSwapConfig}
   '';
+
+  unload = pkgs.writeShellApplication {
+    name = "llm-unload";
+    runtimeInputs = [ pkgs.curl ];
+    text = ''
+      # A header file keeps the key out of the process list.
+      curl -sSf -o /dev/null \
+        -H @<(printf 'Authorization: Bearer %s' "$(< ${lib.escapeShellArg apiKeyFile})") \
+        http://127.0.0.1:${toString port}/unload
+      echo "Model unloaded; the next request loads it again."
+    '';
+  };
 in
 {
   options.apps.local-llm = {
@@ -123,6 +135,7 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [
       llama-cpp
+      unload
     ]
     ++ lib.optional (lib.any (model: model.engine == "gufo") enabled) gufo;
 
