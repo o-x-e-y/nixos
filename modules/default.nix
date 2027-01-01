@@ -4,5 +4,6 @@
     ./kanata
     ./opentabletdriver
     ./searx
+    ./steam
   ];
 }
