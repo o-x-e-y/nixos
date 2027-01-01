@@ -8,19 +8,7 @@
 let
   cfg = config.apps.local-llm;
 
-  # Pinned past Qwen4 support (ggml-org/llama.cpp#33626, merged 2026-12-03),
-  # which nixpkgs' build 12977 may or may not include.
-  llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
-    version = "b13056";
-    src = pkgs.fetchFromGitHub {
-      owner = "ggml-org";
-      repo = "llama.cpp";
-      tag = "b13056";
-      hash = "sha256-lE/w4gO6np/FBDVaSpweU2KAUsB+mnbMJX4Kbk7MJbo=";
-    };
-    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
-    cmakeFlags = old.cmakeFlags ++ [ "-DLLAMA_BUILD_NUMBER=13056" ];
-  });
+  llama-cpp = pkgs.llama-cpp.override { vulkanSupport = true; };
 
   gufo = pkgs.callPackage ./gufo.nix { };
 
