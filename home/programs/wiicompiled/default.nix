@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -98,7 +99,7 @@ in
   options.apps.wiicompiled = {
     enable = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = osConfig.modules.dolphin.enable or false;
       description = "Manage WiiCompiled's controller bindings from dotfiles/wiicompiled";
     };
 

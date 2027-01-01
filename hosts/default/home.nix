@@ -37,7 +37,6 @@
     haruna
     obs-studio
     oxeylyzer
-    wheelwizard
     google-chrome
     git-fame
     wl-clipboard

@@ -166,7 +166,6 @@
         mkHost [
           host
           ./hosts/default/configuration.nix
-          ./hosts/default/wheelwizard-override.nix
           nix-flatpak.nixosModules.nix-flatpak
         ];
     in

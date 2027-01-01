@@ -1,6 +1,6 @@
 # Mario Kart Wii on this machine
 
-Everything here is configured by [`wheelwizard-override.nix`](./wheelwizard-override.nix),
+Everything here is turned on with `modules.dolphin.enable` and configured in [this folder](./default.nix),
 which pins and installs three things: **WheelWizard**, **Dolphin** and
 **WiiCompiled**. They are one setup, not three alternatives — read *The two ways
 to play* before removing anything.
@@ -195,7 +195,7 @@ skipped by the runtime, and Wii Remotes with an extension never reach this layer
   `~/.local/share/WiiCompiled/workspace-main`, built with nixpkgs' clang against
   v0.2.27's prebuilt aurora/Dawn (safe: the only aurora change on main is a GC
   Pocket+ rumble fix). **When the next release lands, bump
-  `wiicompiled.version`, re-run `wiicompiled-setup install …`, and this
+  the version in `wiicompiled.nix`, re-run `wiicompiled-setup install …`, and this
   divergence disappears** — the dotfiles and the splice need no changes, since
   the expression keys live in the same `[controller]` section.
 - **Retro Rewind updates come from WheelWizard**, and WiiCompiled compiled a
@@ -212,10 +212,8 @@ Three non-obvious workarounds, all commented in detail in the `.nix`:
   absolute file offsets baked in at publish time; `patchelf` shifts them and the
   app dies with *"Arithmetic overflow while reading bundle"*. The binary has to
   stay byte-for-byte intact.
-- **Dolphin is pinned to 2606a**, a security release hardening it against
-  malicious game files and NetPlay peers (two GHSA advisories plus bounds checks
-  in the GCZ, DOL and ELF readers and the NetPlay LZO decompressor). Drop the
-  pin once the flake's nixpkgs catches up — it's a plain `overrideAttrs`.
+- **Dolphin is pinned to stay on the latest release**, which nixpkgs can lag
+  behind. It's a plain `overrideAttrs`, so it compiles here.
 - **WiiCompiled builds with the Nix toolchain, not its bundled one.** The
   bundled `ld.lld` needs `libicui18n.so.70` and its clang hunts for
   `crtbeginS.o` / `-lgcc` in a GCC sysroot no FHS tree provides. The FHS env
@@ -226,13 +224,13 @@ Three non-obvious workarounds, all commented in detail in the `.nix`:
 
 ## Bumping versions
 
-All three pins live in [`configuration.nix`](configuration.nix) under `wheelwizardOverride`:
+Each `version` and `hash` is at the top of its own file:
 
-| Pin | Current | Source |
-|---|---|---|
-| `version` / `hash` | 2.5.3 | WheelWizard `WheelWizard_Linux` release asset |
-| `dolphin.{version,hash}` | 2606a | dolphin-emu git tag (source build) |
-| `wiicompiled.{version,hash}` | 0.2.27 | `WiiCompiled-Setup-x86_64.AppImage` asset |
+| File | Source |
+|---|---|
+| [`wheelwizard.nix`](./wheelwizard.nix) | WheelWizard `WheelWizard_Linux` release asset |
+| [`default.nix`](./default.nix) | dolphin-emu git tag (source build) |
+| [`wiicompiled.nix`](./wiicompiled.nix) | `WiiCompiled-Setup-x86_64.AppImage` asset |
 
 Change the version, set the hash to `lib.fakeHash`, build, and paste the real
 hash from the error. All three are `x86_64-linux` only.
