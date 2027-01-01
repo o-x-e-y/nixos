@@ -6,6 +6,7 @@
   # command.
   rules = {
     allow = [
+      "trash-put *"
       "trash-list *"
       "weather *"
       "cargo *"
@@ -64,7 +65,8 @@
       # The plugin asks for gh api writes and lets the chat model decide. These
       # deny them, with gh calls that print the token (gh auth token) or run
       # code (extensions, shell aliases). The leading space keeps a path such as
-      # agent-forge from matching -f.
+      # agent-forge from matching -f. `gh auth status` only runs bare, since
+      # --show-token prints the token.
       "gh api* -X*"
       "gh api* --method*"
       "gh api* -f*"
@@ -72,7 +74,7 @@
       "gh api* --field*"
       "gh api* --raw-field*"
       "gh api* --input*"
-      "gh auth *"
+      "re:^gh auth (?!status$).+"
       "gh extension *"
       "gh alias *"
       "gh secret *"
@@ -88,6 +90,10 @@
       "gh pr reopen *"
       "gh pr edit *"
       "gh pr ready *"
+      "gh pr revert *"
+      "gh pr update-branch *"
+      "gh pr lock *"
+      "gh pr unlock *"
       "gh issue create *"
       "gh issue comment *"
       "gh issue close *"
@@ -96,6 +102,10 @@
       "gh issue delete *"
       "gh issue transfer *"
       "gh issue lock *"
+      "gh issue unlock *"
+      "gh issue pin *"
+      "gh issue unpin *"
+      "gh issue develop *"
       "gh repo create *"
       "gh repo delete *"
       "gh repo edit *"
@@ -106,7 +116,7 @@
       "gh run rerun *"
       "gh run cancel *"
       "gh run delete *"
-      "gh label *"
+      "re:^gh label (?!list( |$)).+"
     ];
   };
   allowedPaths = [

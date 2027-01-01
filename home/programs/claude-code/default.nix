@@ -144,13 +144,11 @@ in
             "Bash(cat:*)"
             "Bash(cargo:*)"
             "Bash(plantuml:*)"
-            "Bash(find:*)"
             "Bash(typst compile:*)"
             "Bash(wasm-pack:*)"
             "Bash(trash-put:*)"
             "Grep"
             "Glob"
-            "Bash(curl:*)"
             "Bash(intervals-icu:*)"
 
             # Read-only and unauthenticated: the Pathé API is an open GET and
@@ -202,8 +200,8 @@ in
             # rm is not denied here: a deny cannot carve out an exception, and a
             # prefix allow cannot tell `rm /tmp/claude-1000/x ~/y` from a safe
             # one. It goes to the auto mode classifier instead; see
-            # ./auto-mode.nix. find is allowed above, so its deleting forms are
-            # denied here.
+            # ./auto-mode.nix. trash-put replaces find's deleting forms, so those
+            # are denied here.
             "Bash(find * -delete*)"
             "Bash(find * -exec rm *)"
             "Bash(find * -execdir rm *)"
@@ -215,6 +213,13 @@ in
             "Read(~/.ssh/**)"
             "Read(~/.gnupg/**)"
             "Read(~/.aws/credentials)"
+            "Read(~/.config/sops/**)"
+            "Read(~/.claude/.credentials.json)"
+            "Read(~/.pi/agent/mcp-auth.json)"
+            "Read(~/.dsh/.credentials.yaml)"
+            # /run/secrets is a symlink into /run/secrets.d.
+            "Read(//run/secrets/**)"
+            "Read(//run/secrets.d/**)"
             "Read(**/*.pem)"
             "Read(**/*.key)"
           ];

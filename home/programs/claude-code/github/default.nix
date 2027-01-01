@@ -92,6 +92,11 @@ in
         "Bash(gh secret:*)"
         "Bash(gh auth login:*)"
         "Bash(gh auth logout:*)"
+        "Bash(gh auth token:*)"
+        # These print the token; -a is the only short flag that can precede t.
+        "Bash(gh auth status* --show-token*)"
+        "Bash(gh auth status* -t*)"
+        "Bash(gh auth status* -at*)"
       ];
     };
   };
