@@ -107,6 +107,23 @@ in
       workflowsEnabled = false;
       schedulingEnabled = true;
     };
+    home.file.".pi/agent/web-search.json".text = builtins.toJSON {
+      searxngBaseUrl = "http://127.0.0.1:8888";
+      # SearXNG goes first. Exa is only asked when it finds nothing, and needs no
+      # account.
+      webSearch.allowedProviders = [
+        "searxng"
+        "exa"
+      ];
+      # Its maximum. The web agent's long-pages.ts shows the model less.
+      maxInlineContentChars = 200000;
+      # The web agent's tools have to be there from its first request.
+      toolActivation = "eager";
+      tools.sourceCheck.enabled = false;
+      # Both need Gemini.
+      video.enabled = false;
+      youtube.enabled = false;
+    };
     # It names no model, so the session's own decides and none gets unloaded.
     home.file.".pi/agent/extensions/pi-automode-classifier/config.json".text = builtins.toJSON (
       import ./automode.nix
@@ -175,12 +192,11 @@ in
             "npm:pi-open-tui@0.4.10"
             "npm:pi-startup-header@0.4.0"
             "npm:@nicknisi/pi-stash@0.2.2"
-            # Installed for the web agent, which loads its fetch tool itself; the
+            # Installed for the web agent, which loads it together with a guard; the
             # main session gets none of it.
             {
-              source = "npm:pi-quiver@6.19.0";
+              source = "npm:pi-web-access@0.49.0";
               extensions = [ ];
-              prompts = [ ];
             }
             "npm:pi-automode-classifier@0.5.1"
             # Its workflow skill is for SubagentWorkflow, which subagents.json

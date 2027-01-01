@@ -23,8 +23,10 @@ in
     # For clients that send no effort, such as Zed; the default is xhigh.
     "--reasoning-effort low"
   ];
+  # A session takes 1.35 GiB, so eight bring Glimmer to about 27 GiB of GPU
+  # memory.
   contextWindow = 262144;
-  sessions = 3;
+  sessions = 8;
   images = true;
 
   pi = {
