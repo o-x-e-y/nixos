@@ -42,7 +42,10 @@ let
 
   login = pkgs.writeShellApplication {
     name = "backup-login";
-    runtimeInputs = [ pkgs.rclone ];
+    runtimeInputs = [
+      pkgs.gnugrep
+      pkgs.rclone
+    ];
     text = ''
       if [[ $EUID -ne 0 ]]; then
         echo "run this with sudo" >&2
@@ -57,8 +60,16 @@ let
       export RCLONE_CONFIG=${rcloneConfig}
       export RCLONE_CONFIG_DRIVE_TYPE=drive
       export RCLONE_CONFIG_DRIVE_SCOPE=drive.file
-      rclone config reconnect drive: --auto-confirm
-      rclone lsd drive: >/dev/null
+      # Without this Google only gives a refresh token at the first login ever.
+      export RCLONE_CONFIG_DRIVE_AUTH_URL="https://accounts.google.com/o/oauth2/auth?prompt=consent"
+      # Not `config reconnect`: that doesn't save the login when the remote
+      # comes from the environment. This prints the login, so hide it.
+      rclone config create drive drive scope=drive.file --auto-confirm >/dev/null
+      if ! grep -q refresh_token ${rcloneConfig}; then
+        echo "Google gave a login that ends within the hour; try again" >&2
+        exit 1
+      fi
+      rclone lsd drive: --retries 1 --low-level-retries 1 >/dev/null
       echo "Logged in. Start the first backup with: sudo systemctl start ${unit}"
     '';
   };
